@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图片库 · 媒体格式转换器</title>
+<meta name="description" content="新建图片库、上传图片、设置密码、分享链接，别人输入密码即可查看与下载。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="2.5" y="7" width="27" height="20" rx="4.5" fill="#0052d9"/>
+  <rect x="11" y="3.5" width="10" height="6" rx="2.2" fill="#0052d9"/>
+  <circle cx="16" cy="17" r="6" fill="#fff"/>
+  <circle cx="16" cy="17" r="2.8" fill="#0052d9"/>
+  <circle cx="25.5" cy="11" r="1.4" fill="#fff" opacity=".85"/>
+</svg><span>媒体转换</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item"><a href="index.html">首页</a></div><div class="nav-item active"><a href="library.html">图库</a></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub 仓库</a></div></div></nav><div class="nav-right"><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></div></div></div>
+<main>
+<header><h1>图片库</h1><p>新建自己的图片库 · 上传图片 · 设置密码 · 分享链接，别人输入密码即可查看与下载</p></header>
+
+<section class="panel">
+  <div class="name">新建图片库</div>
+  <div class="row" style="margin-top:10px">
+    <input type="text" id="newName" placeholder="库名称，例如：旅行照片" maxlength="40">
+    <input type="password" id="newPwd" placeholder="库密码（至少 4 位）" maxlength="64">
+    <button class="primary" id="btnCreate">创建图片库</button>
+  </div>
+  <div class="note" id="createMsg" style="margin-top:8px"></div>
+  <div class="note" id="createOut" style="margin-top:6px"></div>
+</section>
+
+<section class="panel">
+  <div class="name">打开图片库</div>
+  <div class="row" style="margin-top:10px">
+    <input type="text" id="openId" placeholder="库 ID 或分享链接" style="min-width:320px">
+    <input type="password" id="openPwd" placeholder="库密码">
+    <button class="primary" id="btnOpen">打开</button>
+  </div>
+  <div class="note" id="openMsg" style="margin-top:8px"></div>
+</section>
+
+<section class="panel" id="libPanel" style="display:none">
+  <div class="name" id="libTitle"></div>
+  <div class="note" id="libShare" style="margin-top:4px"></div>
+  <div class="row" style="margin-top:10px">
+    <input type="file" id="libFile" accept="image/*" multiple>
+    <button class="ok" id="btnUpload">上传图片</button>
+    <button id="btnRefresh">刷新</button>
+    <span class="status" id="libStatus"></span>
+  </div>
+  <div class="libgrid" id="libGrid"></div>
+  <div class="empty" id="libEmpty" style="display:none">还没有图片</div>
+</section>
+
+<section class="panel">
+  <div class="note">
+    使用方式：新建库 → 得到分享链接和库 ID → 把链接和密码发给别人；对方打开链接、输入密码，就能看到库里的图片并下载或继续上传。<br>
+    图片保存在运行本页面的服务器上（Node.js，见 <code>server.js</code>）。当页面部署在 GitHub Pages 等纯静态空间时，图库服务不可用，页面会给出提示。
+  </div>
+</section>
+</main>
+
+<footer>media-converter · 全部本地处理 · <a href="library.html">图片库</a> · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · <a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></footer>
+<script>
+/* 顶部导航下拉菜单（点击展开/收起，点击外围关闭） */
+(function(){
+  var items = document.querySelectorAll('.topbar .nav-item');
+  items.forEach(function(it){
+    var btn = it.querySelector(':scope > button');
+    if (!btn) return;
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = it.classList.contains('open');
+      items.forEach(function(o){ o.classList.remove('open'); });
+      if (!open) it.classList.add('open');
+    });
+  });
+  document.addEventListener('click', function(){
+    items.forEach(function(o){ o.classList.remove('open'); });
+  });
+})();
+</script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { id: null, token: null, name: '', pwd: '' };
+
+  function api(path, opts){
+    return fetch(path, opts).then(function(r){
+      return r.text().then(function(t){
+        var j = null;
+        try { j = t ? JSON.parse(t) : null; } catch(e) {}
+        if (!r.ok) {
+          var msg = (j && j.error) ? j.error : ('HTTP ' + r.status);
+          throw new Error(msg);
+        }
+        return j;
+      });
+    }, function(){
+      throw new Error('无法连接图片库服务（需要运行 Node 后端 server.js）');
+    });
+  }
+  function post(path, body){
+    return api(path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body || {})});
+  }
+  function show(el, text, kind){
+    var e = $(el); e.textContent = text || '';
+    e.style.color = kind === 'err' ? '#dc2626' : (kind === 'ok' ? '#16a34a' : '#6b7280');
+  }
+  function extractId(v){
+    v = (v || '').trim();
+    if (!v) return '';
+    var m = v.match(/[?&]lib=([A-Za-z0-9_\-]+)/);
+    if (m) return m[1];
+    return v.replace(/[^A-Za-z0-9_\-]/g, '');
+  }
+  function fmtSize(n){
+    if (n < 1024) return n + ' B';
+    if (n < 1024*1024) return (n/1024).toFixed(1) + ' KB';
+    return (n/1024/1024).toFixed(2) + ' MB';
+  }
+  function shareUrl(id){
+    var base = location.href.split('?')[0];
+    return base + '?lib=' + encodeURIComponent(id);
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+
+  function openLib(id, pwd){
+    show('openMsg', '正在打开…', 'busy');
+    return post('/api/gallery/' + encodeURIComponent(id) + '/open', {password: pwd || ''}).then(function(j){
+      state.id = id; state.token = j.token; state.name = j.name || '';
+      state.pwd = pwd || '';
+      $('libPanel').style.display = '';
+      $('libTitle').textContent = '图片库：' + (j.name || '(未命名)');
+      $('libShare').innerHTML = '分享链接：<a href="' + esc(shareUrl(id)) + '">' + esc(shareUrl(id)) + '</a>　（把链接和密码发给别人即可）';
+      show('openMsg', '已打开', 'ok');
+      return refresh();
+    }).catch(function(e){
+      show('openMsg', '打开失败：' + e.message, 'err');
+    });
+  }
+
+  function refresh(){
+    if (!state.id) return Promise.resolve();
+    return api('/api/gallery/' + encodeURIComponent(state.id) + '/list?token=' + encodeURIComponent(state.token)).then(function(j){
+      var imgs = (j && j.images) || [];
+      $('libEmpty').style.display = imgs.length ? 'none' : '';
+      var html = '';
+      imgs.forEach(function(img){
+        var url = '/api/gallery/' + encodeURIComponent(state.id) + '/image/' + encodeURIComponent(img.id) + '?token=' + encodeURIComponent(state.token);
+        html += '<div class="libcard">'
+          + '<div class="im"><img loading="lazy" src="' + esc(url) + '" alt=""></div>'
+          + '<div class="ft"><div class="nm" title="' + esc(img.name) + '">' + esc(img.name) + '</div>'
+          + '<div>' + fmtSize(img.size || 0) + '</div>'
+          + '<div class="ops">'
+          + '<a class="dl" href="' + esc(url + '&download=1') + '" download="' + esc(img.name) + '">下载</a>'
+          + '<button type="button" data-del="' + esc(img.id) + '">删除</button>'
+          + '</div></div></div>';
+      });
+      $('libGrid').innerHTML = html;
+      Array.prototype.forEach.call($('libGrid').querySelectorAll('[data-del]'), function(b){
+        b.addEventListener('click', function(){
+          var imgId = b.getAttribute('data-del');
+          if (!confirm('确定删除这张图片？')) return;
+          api('/api/gallery/' + encodeURIComponent(state.id) + '/image/' + encodeURIComponent(imgId) + '?token=' + encodeURIComponent(state.token), {method:'DELETE'})
+            .then(function(){ return refresh(); })
+            .catch(function(e){ alert('删除失败：' + e.message); });
+        });
+      });
+      show('libStatus', '共 ' + imgs.length + ' 张图片', '');
+    }).catch(function(e){
+      show('libStatus', '读取失败：' + e.message, 'err');
+    });
+  }
+
+  function readFileBase64(file){
+    return new Promise(function(resolve, reject){
+      var fr = new FileReader();
+      fr.onload = function(){
+        var s = String(fr.result || '');
+        var i = s.indexOf(',');
+        resolve(i >= 0 ? s.slice(i + 1) : s);
+      };
+      fr.onerror = function(){ reject(new Error('读取文件失败')); };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  $('btnCreate').addEventListener('click', function(){
+    var name = ($('newName').value || '').trim();
+    var pwd = $('newPwd').value || '';
+    if (!name) { show('createMsg', '请填写库名称', 'err'); return; }
+    if (pwd.length < 4) { show('createMsg', '密码至少 4 位', 'err'); return; }
+    show('createMsg', '正在创建…', 'busy');
+    post('/api/gallery', {name: name, password: pwd}).then(function(j){
+      $('createOut').innerHTML = '库 ID：<b>' + esc(j.id) + '</b>　分享链接：<a href="' + esc(shareUrl(j.id)) + '">' + esc(shareUrl(j.id)) + '</a>　密码：<b>' + esc(pwd) + '</b>';
+      show('createMsg', '创建成功，已自动打开', 'ok');
+      $('openId').value = j.id;
+      $('openPwd').value = pwd;
+      return openLib(j.id, pwd);
+    }).catch(function(e){
+      show('createMsg', '创建失败：' + e.message, 'err');
+    });
+  });
+
+  $('btnOpen').addEventListener('click', function(){
+    var id = extractId($('openId').value);
+    var pwd = $('openPwd').value || '';
+    if (!id) { show('openMsg', '请填写库 ID 或分享链接', 'err'); return; }
+    openLib(id, pwd);
+  });
+
+  $('btnRefresh').addEventListener('click', function(){ refresh(); });
+
+  $('btnUpload').addEventListener('click', function(){
+    if (!state.id) return;
+    var files = $('libFile').files;
+    if (!files || !files.length) { show('libStatus', '请先选择图片', 'err'); return; }
+    show('libStatus', '正在上传 ' + files.length + ' 张…', 'busy');
+    var arr = [];
+    var chain = Promise.resolve();
+    Array.prototype.forEach.call(files, function(f){
+      chain = chain.then(function(){
+        return readFileBase64(f).then(function(b64){
+          arr.push({name: f.name, type: f.type || 'image/jpeg', data: b64});
+        });
+      });
+    });
+    chain.then(function(){
+      return post('/api/gallery/' + encodeURIComponent(state.id) + '/upload?token=' + encodeURIComponent(state.token), {files: arr});
+    }).then(function(){
+      $('libFile').value = '';
+      show('libStatus', '上传完成', 'ok');
+      return refresh();
+    }).catch(function(e){
+      show('libStatus', '上传失败：' + e.message, 'err');
+    });
+  });
+
+  // 打开页面时若 URL 带 ?lib=xxx 就直接填好
+  (function(){
+    var m = location.search.match(/[?&]lib=([A-Za-z0-9_\-]+)/);
+    if (m) { $('openId').value = m[1]; $('openPwd').focus(); }
+  })();
+})();
+</script>
+
+</body>
+</html>
