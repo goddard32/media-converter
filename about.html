@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>关于 · 媒体格式转换器</title>
+<meta name="description" content="关于媒体格式转换器：功能、隐私、技术实现与开源信息。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="2.5" y="7" width="27" height="20" rx="4.5" fill="#0052d9"/>
+  <rect x="11" y="3.5" width="10" height="6" rx="2.2" fill="#0052d9"/>
+  <circle cx="16" cy="17" r="6" fill="#fff"/>
+  <circle cx="16" cy="17" r="2.8" fill="#0052d9"/>
+  <circle cx="25.5" cy="11" r="1.4" fill="#fff" opacity=".85"/>
+</svg><span>媒体转换</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item" data-menu><button type="button" aria-haspopup="true">首页 <span class="caret">▾</span></button><div class="sub"><a href="index.html">格式转换</a><a href="brands.html">边框样式</a><a href="formats.html">格式支持</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item active" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub 仓库</a></div></div></nav><div class="nav-right"><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></div></div></div>
+<main>
+<section class="panel doc">
+  <h2>这是什么</h2>
+  <p>媒体格式转换器：一个纯前端的网页小工具，用来把图片 / 视频上传后读取相机 EXIF 参数、加相机品牌水印边框，并导出成指定格式。所有处理都在访问者的浏览器里完成。</p>
+  <h2>功能一览</h2>
+  <ul>
+    <li>拖拽 / 点选上传，多文件、图片视频混选；</li>
+    <li>读取相机 EXIF：品牌型号、时间、快门、光圈、ISO、焦距、闪光灯、白平衡、尺寸、方向、GPS；</li>
+    <li>相机品牌水印边框：LEICA / Canon / Nikon / SONY / FUJIFILM / HASSELBLAD / iPhone 等，可自动识别也可手动选；</li>
+    <li>图片导出 PNG / JPEG / WebP / BMP；视频导出 WebM / MP4（浏览器支持而定）；</li>
+    <li>批量转换、一键全部转换、结果直接下载。</li>
+  </ul>
+  <h2>隐私</h2>
+  <p>页面是静态网页：文件只在你自己的浏览器里读取、处理，不会上传到任何服务器；浏览器关闭后数据即消失。</p>
+  <h2>技术实现</h2>
+  <ul>
+    <li>单个 HTML + CSS + JS，无第三方库、无外部依赖；</li>
+    <li>EXIF 解析：自写的 JPEG APP1 / TIFF IFD 解析器（品牌型号、曝光、ISO、光圈、焦距、GPS 等）；</li>
+    <li>图片转换：Canvas 2D，BMP 用自写编码器，其余用浏览器原生导出；</li>
+    <li>视频转换：video.captureStream → canvas → MediaRecorder 实时重编码；</li>
+    <li>边框：canvas 合成，白底 + 底部品牌字样 / 型号 / 参数 / 时间。</li>
+  </ul>
+  <h2>开源</h2>
+  <p>仓库地址：<a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">github.com/goddard32/media-converter</a>，MIT 许可。欢迎提 issue / PR。</p>
+</section>
+</main>
+<footer>media-converter · 单个 HTML 文件，全部本地处理 · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · <a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></footer>
+<script>
+/* 顶部导航下拉菜单（点击展开/收起，点击外围关闭） */
+(function(){
+  var items = document.querySelectorAll('.topbar .nav-item');
+  items.forEach(function(it){
+    var btn = it.querySelector(':scope > button');
+    if (!btn) return;
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = it.classList.contains('open');
+      items.forEach(function(o){ o.classList.remove('open'); });
+      if (!open) it.classList.add('open');
+    });
+  });
+  document.addEventListener('click', function(){
+    items.forEach(function(o){ o.classList.remove('open'); });
+  });
+})();
+</script>
+</body>
+</html>
