@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>格式支持 · 媒体格式转换器</title>
+<meta name="description" content="输入与输出格式、浏览器支持与转换原理说明。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="2.5" y="7" width="27" height="20" rx="4.5" fill="#0052d9"/>
+  <rect x="11" y="3.5" width="10" height="6" rx="2.2" fill="#0052d9"/>
+  <circle cx="16" cy="17" r="6" fill="#fff"/>
+  <circle cx="16" cy="17" r="2.8" fill="#0052d9"/>
+  <circle cx="25.5" cy="11" r="1.4" fill="#fff" opacity=".85"/>
+</svg><span>媒体转换</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item" data-menu><button type="button" aria-haspopup="true">首页 <span class="caret">▾</span></button><div class="sub"><a href="index.html">格式转换</a><a href="brands.html">边框样式</a><a href="formats.html">格式支持</a></div></div><div class="nav-item active" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub 仓库</a></div></div></nav><div class="nav-right"><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></div></div></div>
+<main>
+<section class="panel doc">
+  <h2>输入格式</h2>
+  <table class="tbl">
+    <tr><th>类型</th><th>可尝试的格式</th><th>备注</th></tr>
+    <tr><td>图片</td><td>jpg / jpeg / png / webp / bmp / gif / tiff / avif / heic</td><td>能否解码取决于浏览器（Chrome / Edge 支持较多）</td></tr>
+    <tr><td>视频</td><td>mp4 / webm / mov / mkv / avi / flv / wmv / mpeg / ts / 3gp</td><td>浏览器通常只能解码 mp4（H.264）和 webm（VP8/VP9）</td></tr>
+  </table>
+  <h2>输出格式</h2>
+  <table class="tbl">
+    <tr><th>类型</th><th>可选输出</th><th>说明</th></tr>
+    <tr><td>图片</td><td>PNG / JPEG / WebP / BMP / 保持原格式</td><td>JPEG、WebP 质量可由滑块调整；BMP 体积较大</td></tr>
+    <tr><td>视频</td><td>WebM（VP9/VP8）/ MP4（H.264）/ 保持原格式</td><td>由浏览器 MediaRecorder 实时重编码</td></tr>
+  </table>
+  <h2>浏览器支持</h2>
+  <ul>
+    <li><b>Chrome / Edge</b>：图片导出 PNG / JPEG / WebP / BMP 均可用；视频可录 WebM，新版 Chrome 还支持 MP4（H.264）；</li>
+    <li><b>Firefox</b>：图片、WebM 可用；MP4 录制通常不支持；</li>
+    <li><b>Safari</b>：图片转 WebP / 部分格式支持不完整，视频录制支持有限；建议用 Chrome / Edge。</li>
+  </ul>
+  <h2>转换原理</h2>
+  <ul>
+    <li><b>图片</b>：读入 → 按需加品牌边框 → 用 canvas 导出为目标格式，几乎瞬间完成；</li>
+    <li><b>视频</b>：把视频逐帧画到 canvas，再用 MediaRecorder 重新编码成 WebM / MP4；所以耗时与视频时长基本相同，转换期间请不要关闭页面。</li>
+  </ul>
+  <p>回到 <a href="index.html">首页</a> 开始转换。</p>
+</section>
+</main>
+<footer>media-converter · 单个 HTML 文件，全部本地处理 · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · <a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></footer>
+<script>
+/* 顶部导航下拉菜单（点击展开/收起，点击外围关闭） */
+(function(){
+  var items = document.querySelectorAll('.topbar .nav-item');
+  items.forEach(function(it){
+    var btn = it.querySelector(':scope > button');
+    if (!btn) return;
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = it.classList.contains('open');
+      items.forEach(function(o){ o.classList.remove('open'); });
+      if (!open) it.classList.add('open');
+    });
+  });
+  document.addEventListener('click', function(){
+    items.forEach(function(o){ o.classList.remove('open'); });
+  });
+})();
+</script>
+</body>
+</html>
