@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>边框样式 · 媒体格式转换器</title>
+<meta name="description" content="相机品牌水印边框的样式与品牌识别规则。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="2.5" y="7" width="27" height="20" rx="4.5" fill="#0052d9"/>
+  <rect x="11" y="3.5" width="10" height="6" rx="2.2" fill="#0052d9"/>
+  <circle cx="16" cy="17" r="6" fill="#fff"/>
+  <circle cx="16" cy="17" r="2.8" fill="#0052d9"/>
+  <circle cx="25.5" cy="11" r="1.4" fill="#fff" opacity=".85"/>
+</svg><span>媒体转换</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item" data-menu><button type="button" aria-haspopup="true">首页 <span class="caret">▾</span></button><div class="sub"><a href="index.html">格式转换</a><a href="brands.html">边框样式</a><a href="formats.html">格式支持</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item active" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub 仓库</a></div></div></nav><div class="nav-right"><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></div></div></div>
+<main>
+<section class="panel doc">
+  <h2>相机品牌水印边框</h2>
+  <p>在首页卡片上选“边框”即可；默认是白底边框：四周留白，图片下方一条信息区，左侧品牌字样（按品牌配色），右侧三行——型号、拍摄参数（焦距 / 光圈 / 快门 / ISO）、拍摄时间。</p>
+  <p>“自动（按品牌）”会从 EXIF 的 Make / Model 识别品牌；识别不到时用“其他相机”。也可以手动指定。</p>
+  <h2>品牌识别规则</h2>
+  <table class="tbl">
+    <tr><th>品牌</th><th>EXIF Make / Model 关键词</th><th>配色</th><th>字样</th></tr>
+    <tr><td>LEICA 徕卡</td><td>Make/Model 含 LEICA</td><td><span class="swatch" style="background:#e20613"></span>#e20613</td><td>红色 LEICA 字样 + 红点</td></tr><tr><td>Canon 佳能</td><td>含 CANON</td><td><span class="swatch" style="background:#c8102e"></span>#c8102e</td><td>红色 Canon 字样</td></tr><tr><td>Nikon 尼康</td><td>含 NIKON</td><td><span class="swatch" style="background:#111111"></span>#111111</td><td>黑色 Nikon 字样 + 黄点</td></tr><tr><td>SONY 索尼</td><td>含 SONY</td><td><span class="swatch" style="background:#000000"></span>#000000</td><td>黑色 SONY 字样</td></tr><tr><td>FUJIFILM 富士</td><td>含 FUJI</td><td><span class="swatch" style="background:#0b8f8f"></span>#0b8f8f</td><td>青绿色 FUJIFILM 字样</td></tr><tr><td>HASSELBLAD 哈苏</td><td>含 HASSELBLAD</td><td><span class="swatch" style="background:#111111"></span>#111111</td><td>黑色 HASSELBLAD 宽字距</td></tr><tr><td>iPhone</td><td>含 APPLE / IPHONE</td><td><span class="swatch" style="background:#4a4a4a"></span>#4a4a4a</td><td>灰色 iPhone 字样</td></tr><tr><td>PENTAX 宾得</td><td>含 PENTAX / RICOH</td><td><span class="swatch" style="background:#111111"></span>#111111</td><td>黑色 PENTAX + 红点</td></tr><tr><td>LUMIX 松下</td><td>含 PANASONIC / LUMIX</td><td><span class="swatch" style="background:#111111"></span>#111111</td><td>黑色 LUMIX + 红点</td></tr><tr><td>OLYMPUS 奥林巴斯</td><td>含 OLYMPUS</td><td><span class="swatch" style="background:#111111"></span>#111111</td><td>黑色 OLYMPUS 字样</td></tr><tr><td>Xiaomi 小米</td><td>含 XIAOMI / REDMI</td><td><span class="swatch" style="background:#ff6900"></span>#ff6900</td><td>橙色 Xiaomi 字样</td></tr><tr><td>HUAWEI 华为</td><td>含 HUAWEI</td><td><span class="swatch" style="background:#111111"></span>#111111</td><td>黑色 HUAWEI + 红点</td></tr><tr><td>SAMSUNG 三星</td><td>含 SAMSUNG</td><td><span class="swatch" style="background:#1428a0"></span>#1428a0</td><td>蓝色 SAMSUNG 字样</td></tr><tr><td>其他相机</td><td>未匹配到以上品牌</td><td><span class="swatch" style="background:#333333"></span>#333333</td><td>灰色 CAMERA 字样</td></tr>
+  </table>
+  <p class="note">说明：品牌字样只是按品牌配色和字形排版的文字示意，不是官方 Logo 文件；边框合成在本地 canvas 完成，不会上传。</p>
+  <h2>小提示</h2>
+  <ul>
+    <li>想要更接近某相机品牌的边框效果，可以在首页“默认边框”里手动选；</li>
+    <li>加边框后的图片不保留原 EXIF（浏览器 canvas 导出限制），需要保留 EXIF 请选“无边框 + 保持原格式”；</li>
+    <li>边框尺寸按图片短边等比计算，手机竖图、单反横图都适用。</li>
+  </ul>
+</section>
+</main>
+<footer>media-converter · 单个 HTML 文件，全部本地处理 · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · <a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></footer>
+<script>
+/* 顶部导航下拉菜单（点击展开/收起，点击外围关闭） */
+(function(){
+  var items = document.querySelectorAll('.topbar .nav-item');
+  items.forEach(function(it){
+    var btn = it.querySelector(':scope > button');
+    if (!btn) return;
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = it.classList.contains('open');
+      items.forEach(function(o){ o.classList.remove('open'); });
+      if (!open) it.classList.add('open');
+    });
+  });
+  document.addEventListener('click', function(){
+    items.forEach(function(o){ o.classList.remove('open'); });
+  });
+})();
+</script>
+</body>
+</html>
