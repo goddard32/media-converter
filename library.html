@@ -91,8 +91,14 @@
         var j = null;
         try { j = t ? JSON.parse(t) : null; } catch(e) {}
         if (!r.ok) {
-          var msg = (j && j.error) ? j.error : ('HTTP ' + r.status);
-          throw new Error(msg);
+          if (j && j.error) throw new Error(j.error);
+          if (r.status === 404 || r.status === 405) {
+            throw new Error('图片库服务未部署：当前页面是静态托管（GitHub Pages 等）。请运行 node server.js 或部署到支持 Node 的服务器后再使用图片库');
+          }
+          throw new Error('HTTP ' + r.status);
+        }
+        if (j === null) {
+          throw new Error('图片库服务返回的不是 JSON：当前页面可能部署在纯静态空间，请运行 node server.js');
         }
         return j;
       });
