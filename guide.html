@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用指南 · 媒体格式转换器</title>
+<meta name="description" content="媒体格式转换器使用说明：上传、EXIF、边框、格式与常见问题。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="2.5" y="7" width="27" height="20" rx="4.5" fill="#0052d9"/>
+  <rect x="11" y="3.5" width="10" height="6" rx="2.2" fill="#0052d9"/>
+  <circle cx="16" cy="17" r="6" fill="#fff"/>
+  <circle cx="16" cy="17" r="2.8" fill="#0052d9"/>
+  <circle cx="25.5" cy="11" r="1.4" fill="#fff" opacity=".85"/>
+</svg><span>媒体转换</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item" data-menu><button type="button" aria-haspopup="true">首页 <span class="caret">▾</span></button><div class="sub"><a href="index.html">格式转换</a><a href="brands.html">边框样式</a><a href="formats.html">格式支持</a></div></div><div class="nav-item active" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub 仓库</a></div></div></nav><div class="nav-right"><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></div></div></div>
+<main>
+<section class="panel doc">
+  <h2>一、上传文件</h2>
+  <p>回到 <a href="index.html">首页</a>，把图片或视频拖进虚线框，或点击选择文件，支持一次选多个。</p>
+  <ul>
+    <li>图片：jpg / jpeg / png / webp / bmp / gif / tiff / avif / heic（能否解码取决于浏览器）</li>
+    <li>视频：mp4 / webm / mov / mkv / avi / flv / wmv / mpeg / ts / 3gp（能否解码取决于浏览器）</li>
+  </ul>
+  <h2>二、读取相机参数（EXIF）</h2>
+  <p>每张图片卡片下方会自动列出 EXIF：品牌/型号、拍摄时间、快门、光圈、ISO、焦距、闪光灯、白平衡、像素尺寸、方向、GPS、软件。</p>
+  <p>EXIF 来自相机写入 JPEG 的 APP1 段；截图、微信/QQ 压缩图、PNG 一般没有 EXIF。</p>
+  <h2>三、加相机品牌水印边框</h2>
+  <p>在卡片上选择“边框”：无边框 / 自动（按相机品牌）/ 手动指定品牌。边框为白底，底部显示品牌字样、型号、拍摄参数、时间。品牌识别规则见 <a href="brands.html">边框样式</a>。</p>
+  <h2>四、选输出格式并转换</h2>
+  <p>图片可选 PNG / JPEG / WebP / BMP 或保持原格式；视频可选 WebM（VP9/VP8）或 MP4（H.264，Chrome/Edge）。</p>
+  <p>点“转换”，完成后点“下载”。详细支持的格式见 <a href="formats.html">格式支持</a>。</p>
+  <h2>五、常见问题</h2>
+  <ul>
+    <li><b>视频转不出来</b>：浏览器无法解码 avi / mkv 等封装，请先用其他工具转成 mp4 / webm 再试。</li>
+    <li><b>视频转换慢</b>：浏览器实时重编码，1 分钟视频大约需要 1 分钟，期间请保持页面打开。</li>
+    <li><b>没有 EXIF</b>：原图可能被压缩或处理过，也可能是 PNG / 截图。</li>
+    <li><b>加边框后选“保持原格式”</b>：会按原文件类型（PNG / WebP / JPEG）导出。</li>
+    <li><b>隐私</b>：所有处理都在本机浏览器完成，不会上传任何服务器。</li>
+  </ul>
+</section>
+</main>
+<footer>media-converter · 单个 HTML 文件，全部本地处理 · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · <a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></footer>
+<script>
+/* 顶部导航下拉菜单（点击展开/收起，点击外围关闭） */
+(function(){
+  var items = document.querySelectorAll('.topbar .nav-item');
+  items.forEach(function(it){
+    var btn = it.querySelector(':scope > button');
+    if (!btn) return;
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = it.classList.contains('open');
+      items.forEach(function(o){ o.classList.remove('open'); });
+      if (!open) it.classList.add('open');
+    });
+  });
+  document.addEventListener('click', function(){
+    items.forEach(function(o){ o.classList.remove('open'); });
+  });
+})();
+</script>
+</body>
+</html>
