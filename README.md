@@ -1,49 +1,31 @@
 # 媒体格式转换器（Media Converter）
 
-一个**纯前端、单文件**的网页小工具：浏览器里直接选图片/视频 → 读取相机 EXIF 参数 → 加相机品牌水印边框 → 导出成指定图片/视频格式。所有处理都在本机浏览器完成，**不上传服务器**。
+一个**纯前端 + 可选 Node 图片库后端**的网页工具：浏览器里选图片/视频 → 读取相机 EXIF → 加相机品牌水印边框 → 导出指定格式；还能新建私人图片库，分享链接 + 密码给别人查看下载。转换功能全部在本机浏览器完成。
 
-## 功能
+## 页面
 
-- **上传/拖拽**：图片 jpg / png / webp / bmp / gif / tiff，视频 mp4 / webm / mov / mkv / avi
-- **读取相机 EXIF**：品牌/型号、拍摄时间、快门、光圈、ISO、焦距、闪光灯、白平衡、像素尺寸、方向、GPS
-- **相机品牌水印边框**：按 EXIF 自动识别品牌（LEICA / Canon / Nikon / SONY / FUJIFILM / HASSELBLAD / iPhone / PENTAX / LUMIX / OLYMPUS / Xiaomi / HUAWEI / SAMSUNG / 其他），也可手动选择；白底边框 + 底部品牌字样、型号、参数、时间
-- **输出格式**：图片 PNG / JPEG / WebP / BMP；视频 WebM / MP4（H.264，Chrome/Edge）
-- 支持批量、单张/全部转换，转换完直接下载
+- `index.html` 首页：上传/转换
+- `library.html` 图片库：新建、上传、分享、密码访问
+- `guide.html` 使用指南 · `brands.html` 边框样式 · `formats.html` 格式支持 · `about.html` 关于 · `changelog.html` 更新日志
+- `style.css` / `app.js` 公共资源
 
-## 文件
+## 图片库（需要 Node 后端）
 
-- `index.html` — 整个应用（HTML + CSS + JS 单文件，无外部依赖）
-- `README.md` — 本说明
-- `LICENSE` — MIT
+```
+cd media-converter-site
+node server.js          # 默认 8080，可用环境变量 PORT 修改
+# 浏览器打开 http://localhost:8080/library.html
+```
 
-## 本地打开
-
-直接双击 `index.html` 用 Chrome/Edge 打开即可。
+- 数据保存在 `data/` 目录（每个库一个文件夹：`meta.json` + 图片文件）
+- 密码用盐值 SHA-256 保存；访问用一次性 token（2 小时有效）
+- 部署到有 Node.js 的服务器 / 容器即可公网访问；GitHub Pages 是纯静态托管，图库页会提示需要后端
 
 ## 发布到 GitHub Pages
 
-1. 在 GitHub 上新建仓库（Public），名称如 `media-converter`
-2. 把本目录的全部文件上传到仓库（网页 “uploading an existing file” 或下面命令行）
-3. 仓库 **Settings → Pages → Build and deployment**：
-   - Source 选 **Deploy from a branch**
-   - Branch 选 `main`，目录选 `/(root)` → Save
-4. 等 1~2 分钟，访问：`https://<你的用户名>.github.io/media-converter/`
+仓库已配置 Pages（main 分支 / 根目录）。推送后 1~2 分钟自动生效：`https://<用户名>.github.io/media-converter/`
 
-命令行方式：
+## 技术
 
-```bash
-cd media-converter-site
-git init
-git add .
-git commit -m "media converter page"
-git branch -M main
-git remote add origin https://github.com/<你的用户名>/media-converter.git
-git push -u origin main
-```
-
-（推送时密码位置填 GitHub 的 Personal Access Token）
-
-## 其他部署方式
-
-- **Netlify / Vercel / Cloudflare Pages**：把本文件夹拖进去，或连接 GitHub 仓库，无需构建命令，输出目录填 `/`
-- 任何静态文件服务器：把 `index.html` 放到网站根目录即可
+- 无第三方依赖；EXIF 解析器自写；BMP 编码器自写；视频转码用 MediaRecorder
+- 许可：MIT
