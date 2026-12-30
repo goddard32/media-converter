@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新日志 · 媒体格式转换器</title>
+<meta name="description" content="媒体格式转换器更新日志。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="2.5" y="7" width="27" height="20" rx="4.5" fill="#0052d9"/>
+  <rect x="11" y="3.5" width="10" height="6" rx="2.2" fill="#0052d9"/>
+  <circle cx="16" cy="17" r="6" fill="#fff"/>
+  <circle cx="16" cy="17" r="2.8" fill="#0052d9"/>
+  <circle cx="25.5" cy="11" r="1.4" fill="#fff" opacity=".85"/>
+</svg><span>媒体转换</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item" data-menu><button type="button" aria-haspopup="true">首页 <span class="caret">▾</span></button><div class="sub"><a href="index.html">格式转换</a><a href="brands.html">边框样式</a><a href="formats.html">格式支持</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item active" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub 仓库</a></div></div></nav><div class="nav-right"><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></div></div></div>
+<main>
+<section class="panel doc">
+  <h2>更新日志</h2>
+  <h2>v1.2</h2>
+  <ul>
+    <li>改成多页面站点：首页（转换器）、使用指南、边框样式、格式支持、关于、更新日志；</li>
+    <li>新增仿腾讯云开发者社区的顶部导航栏（含下拉菜单）；</li>
+    <li>共用 style.css / app.js，页面更轻。</li>
+  </ul>
+  <h2>v1.1</h2>
+  <ul>
+    <li>新增相机品牌水印边框：按 EXIF 自动识别品牌（LEICA、Canon、Nikon、SONY、FUJIFILM、HASSELBLAD、iPhone 等），也可手动选择；</li>
+    <li>边框为白底，底部显示品牌字样、型号、拍摄参数、时间。</li>
+  </ul>
+  <h2>v1.0</h2>
+  <ul>
+    <li>初版：上传图片 / 视频、读取 EXIF、导出指定格式、批量转换与下载。</li>
+  </ul>
+</section>
+</main>
+<footer>media-converter · 单个 HTML 文件，全部本地处理 · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · <a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></footer>
+<script>
+/* 顶部导航下拉菜单（点击展开/收起，点击外围关闭） */
+(function(){
+  var items = document.querySelectorAll('.topbar .nav-item');
+  items.forEach(function(it){
+    var btn = it.querySelector(':scope > button');
+    if (!btn) return;
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = it.classList.contains('open');
+      items.forEach(function(o){ o.classList.remove('open'); });
+      if (!open) it.classList.add('open');
+    });
+  });
+  document.addEventListener('click', function(){
+    items.forEach(function(o){ o.classList.remove('open'); });
+  });
+})();
+</script>
+</body>
+</html>
