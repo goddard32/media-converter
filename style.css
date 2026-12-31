@@ -58,7 +58,7 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1
 .topbar{background:#fff;border-bottom:1px solid #e7e8ec;position:sticky;top:0;z-index:80;text-align:left;padding:0}
 .topbar-inner{max-width:1180px;margin:0 auto;padding:0 20px;height:56px;display:flex;align-items:center;gap:24px}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:#1b1b1b;font-size:17px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
-.brand svg{width:28px;height:28px;display:block}
+.brand svg,.brand img.brand-logo{width:28px;height:28px;display:block;border-radius:6px;object-fit:contain}
 .brand .sep{width:1px;height:18px;background:#dfe1e6;margin:0 6px}
 .brand .sub{font-weight:400;font-size:14px;color:#6b7280}
 .nav{display:flex;align-items:center;gap:2px;flex:1;min-width:0}
