@@ -230,11 +230,38 @@
           + '<div>' + fmtSize(img.size || 0) + '</div>'
           + (img.model ? '<div>📷 ' + esc(img.model) + '</div>' : '')
           + '<div class="ops">'
-          + '<a class="dl" href="' + esc(url + '&download=1') + '" download="' + esc(img.name) + '">下载</a>'
+          + '<button type="button" class="dl" data-dl="' + esc(img.id) + '">下载</button>'
           + '<button type="button" data-del="' + esc(img.id) + '">删除</button>'
           + '</div></div></div>';
       });
       $('libGrid').innerHTML = html;
+      state.images = imgs;
+      Array.prototype.forEach.call($('libGrid').querySelectorAll('[data-dl]'), function(b){
+        b.addEventListener('click', function(){
+          var imgId = b.getAttribute('data-dl');
+          var img = null;
+          (state.images || []).forEach(function(x){ if (x.id === imgId) img = x; });
+          if (!img) return;
+          var dlUrl = API_BASE + '/api/gallery/' + encodeURIComponent(state.id) + '/image/' + encodeURIComponent(img.id) + '?token=' + encodeURIComponent(state.token);
+          show('libStatus', '正在准备下载…', '');
+          fetch(dlUrl).then(function(r){
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.blob();
+          }).then(function(blob){
+            var a = document.createElement('a');
+            var u = URL.createObjectURL(blob);
+            a.href = u;
+            a.download = img.name || 'image.jpg';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 8000);
+            show('libStatus', '已开始下载：' + (img.name || 'image.jpg'), 'ok');
+          }).catch(function(e){
+            show('libStatus', '下载失败：' + e.message + '，改用直接下载…', 'err');
+            window.location.href = dlUrl + '&download=1';
+          });
+        });
+      });
       Array.prototype.forEach.call($('libGrid').querySelectorAll('[data-del]'), function(b){
         b.addEventListener('click', function(){
           var imgId = b.getAttribute('data-del');
