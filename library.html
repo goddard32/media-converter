@@ -367,11 +367,12 @@
   $('btnRefresh').addEventListener('click', function(){ refresh(); });
 
   function uploadOne(file){
+    var ctype = file.type || 'image/jpeg';
     return readCamera(file).then(function(cam){
       return post('/api/gallery/' + encodeURIComponent(state.id) + '/sign?token=' + encodeURIComponent(state.token),
-          {name: file.name, type: file.type || 'image/jpeg'})
+          {name: file.name, type: ctype})
         .then(function(sign){
-          return fetch(sign.url, {method: 'PUT', headers: {'Content-Type': 'application/octet-stream'}, body: file})
+          return fetch(sign.url, {method: 'PUT', headers: {'Content-Type': ctype}, body: file})
             .then(function(r){
               if (!r.ok) throw new Error('上传到对象存储失败 ' + r.status);
               return post('/api/gallery/' + encodeURIComponent(state.id) + '/register?token=' + encodeURIComponent(state.token),
