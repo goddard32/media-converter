@@ -75,7 +75,7 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1
 .nav-right{margin-left:auto;display:flex;align-items:center;gap:8px}
 .nav-right a{color:#333;text-decoration:none;font-size:14px;padding:6px 10px;border-radius:6px}
 .nav-right a:hover{color:#0052d9;background:#f3f7ff}
-@media(max-width:760px){.topbar-inner{height:48px;gap:10px}.nav-item>a,.nav-item>button{height:48px;padding:0 8px;font-size:14px}.brand .sub{display:none}.nav-item .sub{top:48px}}
+@media(max-width:760px){.topbar-inner{height:48px;gap:10px}.nav-item>a,.nav-item>button{height:48px;padding:0 8px;font-size:14px}.brand .sub{display:none}.nav-item .sub{top:48px}.nav{overflow-x:auto;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav-right{display:none}.topbar-inner{padding:0 10px}.brand{font-size:15px}}
 /* ===== 文档页 ===== */
 .doc{padding:22px 26px}
 .doc h2{margin:22px 0 8px;font-size:19px;color:#111827;border-left:4px solid var(--accent);padding-left:10px;font-weight:600}
