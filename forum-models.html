@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>相机型号目录 · 媒体格式转换器</title>
+<meta name="description" content="按相机型号浏览论坛帖子。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="2.5" y="7" width="27" height="20" rx="4.5" fill="#0052d9"/>
+  <rect x="11" y="3.5" width="10" height="6" rx="2.2" fill="#0052d9"/>
+  <circle cx="16" cy="17" r="6" fill="#fff"/>
+  <circle cx="16" cy="17" r="2.8" fill="#0052d9"/>
+  <circle cx="25.5" cy="11" r="1.4" fill="#fff" opacity=".85"/>
+</svg><span>媒体转换</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item"><a href="index.html">首页</a></div><div class="nav-item"><a href="library.html">图库</a></div><div class="nav-item active"><a href="forum.html">论坛</a></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub 仓库</a></div></div></nav><div class="nav-right"><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></div></div></div>
+<main><style>
+.mt-wrap{max-width:560px;margin:0 auto;padding:0 12px 96px}
+.mt-headline{text-align:center;font-size:20px;font-weight:700;padding:16px 0 8px;color:#111827}
+.mt-tabs{display:flex;justify-content:center;gap:6px;margin:2px 0 10px}
+.mt-tab{border:0;background:transparent;color:#5b6577;font-size:15px;padding:6px 18px;border-radius:999px;cursor:pointer}
+.mt-tab.active{color:#0052d9;font-weight:700;background:#e8f1ff}
+.mt-brands{display:flex;gap:4px;overflow-x:auto;padding:2px 0 10px;white-space:nowrap;-webkit-overflow-scrolling:touch}
+.mt-chip{flex:0 0 auto;border:0;background:transparent;color:#46516a;font-size:14.5px;padding:6px 10px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block}
+.mt-chip span{font-size:11px;color:#9aa4b5}
+.mt-chip.active{color:#0052d9;font-weight:700;background:#e8f1ff}
+.mt-card{background:#e8f2ff;border-radius:14px;margin:0 0 14px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+.mt-head{display:flex;align-items:center;gap:8px;padding:10px 12px 8px}
+.mt-avatar{width:26px;height:26px;border-radius:50%;background:#ffd23f;color:#7a5b00;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:0 0 auto}
+.mt-author{font-size:14px;font-weight:600;color:#243049}
+.mt-like{margin-left:auto;border:0;background:transparent;color:#4a5568;font-size:16px;cursor:pointer;display:flex;align-items:center;gap:4px;padding:2px 4px}
+.mt-like b{font-size:13px;font-weight:500}
+.mt-like.on{color:#e0245e}
+.mt-img{padding:0 10px;display:flex;flex-direction:column;gap:6px}
+.mt-img a{display:block}
+.mt-img img{width:100%;display:block;border-radius:8px;max-height:460px;object-fit:contain;background:#fff}
+.mt-info{display:flex;justify-content:space-between;gap:10px;padding:10px 12px 2px;font-size:12px;color:#2b394f}
+.mt-cam b{font-size:13px;margin-right:6px}
+.mt-cam span{font-weight:600}
+.mt-params{text-align:right;line-height:1.5;color:#2b394f}
+.mt-tags{display:flex;gap:6px;flex-wrap:wrap;padding:6px 12px 0}
+.mt-tag{font-size:12px;color:#2f7db8;background:#fff;border:1px solid #cfe3fb;padding:2px 8px;border-radius:6px}
+.mt-tag.warm{color:#b7791f;border-color:#f3d7a7;background:#fffaf0}
+.mt-date{padding:6px 12px 12px;color:#6b7280;font-size:12.5px}
+.mt-date .mt-del{border:0;background:none;color:#c0392b;font-size:12px;cursor:pointer;margin-left:8px;padding:0}
+.mt-text{padding:0 12px 10px;color:#374151;font-size:13px;white-space:pre-wrap;word-break:break-word}
+.mt-empty{color:#8a94a6;text-align:center;padding:28px 6px;font-size:14px}
+.mt-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e6e9ef;display:flex;justify-content:space-around;padding:7px 0 9px;z-index:60;max-width:560px;margin:0 auto}
+.mt-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#6b7280;font-size:11.5px}
+.mt-nav a.on{color:#0052d9;font-weight:600}
+.mt-nav .ico{font-size:17px;line-height:1}
+.mt-fab{position:fixed;right:18px;bottom:82px;width:50px;height:50px;border-radius:50%;border:0;background:#0052d9;color:#fff;font-size:26px;line-height:1;box-shadow:0 6px 18px rgba(0,82,217,.35);cursor:pointer;z-index:70}
+.mt-sheet{position:fixed;left:0;right:0;bottom:0;z-index:90;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(15,23,42,.2);max-width:560px;margin:0 auto;max-height:88vh;overflow:auto;padding:14px 14px 18px}
+.mt-sheet-head{display:flex;justify-content:space-between;align-items:center;font-size:16px}
+.mt-sheet-head button{border:0;background:#f1f3f7;border-radius:50%;width:28px;height:28px;font-size:14px;cursor:pointer;color:#555}
+.mt-sheet input,.mt-sheet textarea{width:100%;margin-top:8px;box-sizing:border-box;font:inherit;border:1px solid #dfe4ec;border-radius:8px;padding:8px 10px;outline:none;background:#fff;color:#1f2937}
+.mt-sheet textarea{min-height:70px;resize:vertical}
+.mt-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}
+.mt-pick label{border:1px solid #dfe4ec;border-radius:10px;overflow:hidden;cursor:pointer;background:#fff;display:block}
+.mt-pick img{width:100%;height:96px;object-fit:cover;display:block;background:#f1f4f9}
+.mt-pick .pk{padding:6px 8px;font-size:12px;color:#374151;display:flex;gap:4px;align-items:center}
+.mt-note{color:#6b7280;font-size:13px}
+.mt-models{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:10px}
+.mt-models a{display:block;text-decoration:none;background:#e8f2ff;border-radius:12px;padding:12px;color:#1f2937}
+.mt-models a b{display:block;font-size:14px}
+.mt-models a span{font-size:12px;color:#6b7280}
+</style>
+<div class="mt-wrap">
+  <div class="mt-headline">相机型号目录</div>
+  <div class="mt-note" style="text-align:center">选择相机型号查看该型号的图片帖子（二级目录）</div>
+  <div id="models" class="mt-models"></div>
+  <div class="mt-empty" id="modelsEmpty" style="display:none">还没有带相机型号的帖子</div>
+</div>
+<nav class="mt-nav">
+  <a href="index.html"><span class="ico">🏠</span>首页</a>
+  <a href="library.html"><span class="ico">🖼️</span>图库</a>
+  <a href="forum.html" class="on"><span class="ico">🔥</span>论坛</a>
+  <a href="guide.html"><span class="ico">📖</span>指南</a>
+  <a href="library.html"><span class="ico">👤</span>我的</a>
+</nav>
+</main>
+<footer>media-converter · 全部本地处理 · <a href="library.html">图片库</a> · <a href="forum.html">论坛</a> · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · <a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></footer>
+<script>
+/* 顶部导航下拉菜单（点击展开/收起，点击外围关闭） */
+(function(){
+  var items = document.querySelectorAll('.topbar .nav-item');
+  items.forEach(function(it){
+    var btn = it.querySelector(':scope > button');
+    if (!btn) return;
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = it.classList.contains('open');
+      items.forEach(function(o){ o.classList.remove('open'); });
+      if (!open) it.classList.add('open');
+    });
+  });
+  document.addEventListener('click', function(){
+    items.forEach(function(o){ o.classList.remove('open'); });
+  });
+})();
+</script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var API_BASE = 'https://1590169698-epcbwcsq5a.ap-chengdu.tencentscf.com';
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+  fetch(API_BASE + '/api/forum/models').then(function(r){ return r.json(); }).then(function(j){
+    var ms = (j && j.models) || [];
+    $('modelsEmpty').style.display = ms.length ? 'none' : '';
+    $('models').innerHTML = ms.map(function(m){
+      return '<a href="forum-model.html?model=' + encodeURIComponent(m.model) + '"><b>📷 ' + esc(m.model) + '</b>'
+        + '<span>' + esc(m.make || '') + ' · ' + m.count + ' 篇帖子</span></a>';
+    }).join('');
+  }).catch(function(){
+    $('modelsEmpty').style.display = '';
+    $('modelsEmpty').textContent = '读取失败，请稍后再试';
+  });
+})();
+</script>
+
+</body>
+</html>
