@@ -19,6 +19,12 @@
 <header><h1>图片论坛</h1><p>用户发布的图片展示 · 仅展示，不提供加好友 / 私信</p></header>
 
 <section class="panel">
+  <div class="name">相机型号目录</div>
+  <div class="note" style="margin-top:6px">按相机型号查看帖子，每个型号有单独页面（二级目录）。</div>
+  <div id="models" class="row" style="margin-top:10px"></div>
+</section>
+
+<section class="panel">
   <div class="name">发布图片到论坛</div>
   <div class="note" id="postLoginNote" style="margin-top:8px">
     发布需要先用手机号登录：去 <a href="library.html">图片库</a> 页登录后回到这里（登录状态会自动带过来）。
@@ -149,7 +155,7 @@
       return '<label class="libcard" style="cursor:pointer;display:block">'
         + '<div class="im"><img loading="lazy" src="' + esc(url) + '" alt=""></div>'
         + '<div class="ft"><input type="checkbox" data-g="' + esc(x.galleryId) + '" data-i="' + esc(x.img.id) + '"> '
-        + esc(x.libName) + '</div></label>';
+        + esc(x.libName) + (x.img.model ? ' · 📷 ' + esc(x.img.model) : '') + '</div></label>';
     }).join('');
     $('pImgs').innerHTML = html;
     Array.prototype.forEach.call($('pImgs').querySelectorAll('input[type=checkbox]'), function(cb){
@@ -186,6 +192,23 @@
       .catch(function(e){ showMsg(e.message, 'err'); });
   });
 
+  // ---------- 相机型号目录 ----------
+  function loadModels(){
+    api('/api/forum/models').then(function(j){
+      var ms = (j && j.models) || [];
+      if (!ms.length) {
+        $('models').innerHTML = '<div class="note">还没有带相机型号的帖子（上传带 EXIF 的相机照片后自动识别型号）。</div>';
+        return;
+      }
+      $('models').innerHTML = ms.map(function(m){
+        return '<a class="dl" href="forum-model.html?model=' + encodeURIComponent(m.model) + '">📷 ' + esc(m.model)
+          + ' <span class="note">（' + m.count + '）</span></a>';
+      }).join('');
+    }).catch(function(e){
+      $('models').innerHTML = '<div class="note">读取型号失败：' + esc(e.message) + '</div>';
+    });
+  }
+
   // ---------- 帖子列表 ----------
   function loadFeed(){
     api('/api/forum/list').then(function(j){
@@ -202,7 +225,15 @@
         return '<article class="libcard" style="padding:14px">'
           + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'
           + '<b style="font-size:15px">' + esc(p.title) + '</b>'
-          + '<span class="note">' + esc(p.author || '匿名') + ' · ' + fmtTime(p.created) + '</span>'
+          + '<span class="note">' + esc(p.author || '匿名') + ' · ' + fmtTime(p.created)
+          + (function(){
+              var ms = [];
+              (p.images || []).forEach(function(im){ if (im.model && ms.indexOf(im.model) < 0) ms.push(im.model); });
+              return ms.length ? ' · ' + ms.map(function(m){
+                return '<a href="forum-model.html?model=' + encodeURIComponent(m) + '">📷 ' + esc(m) + '</a>';
+              }).join('、') : '';
+            })()
+          + '</span>'
           + '</div>'
           + (p.text ? '<div class="note" style="margin-top:6px;white-space:pre-wrap;color:#374151">' + esc(p.text) + '</div>' : '')
           + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' + imgs + '</div>'
@@ -242,6 +273,7 @@
   } catch (e) { renderLogin(); }
 
   loadFeed();
+  loadModels();
 })();
 </script>
 
