@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图片论坛 · 媒体格式转换器</title>
+<meta name="description" content="用户发布的图片展示：发布自己的图库图片到论坛，公开可看，不支持加好友。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="2.5" y="7" width="27" height="20" rx="4.5" fill="#0052d9"/>
+  <rect x="11" y="3.5" width="10" height="6" rx="2.2" fill="#0052d9"/>
+  <circle cx="16" cy="17" r="6" fill="#fff"/>
+  <circle cx="16" cy="17" r="2.8" fill="#0052d9"/>
+  <circle cx="25.5" cy="11" r="1.4" fill="#fff" opacity=".85"/>
+</svg><span>媒体转换</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item"><a href="index.html">首页</a></div><div class="nav-item"><a href="library.html">图库</a></div><div class="nav-item active"><a href="forum.html">论坛</a></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub 仓库</a></div></div></nav><div class="nav-right"><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></div></div></div>
+<main>
+<header><h1>图片论坛</h1><p>用户发布的图片展示 · 仅展示，不提供加好友 / 私信</p></header>
+
+<section class="panel">
+  <div class="name">发布图片到论坛</div>
+  <div class="note" id="postLoginNote" style="margin-top:8px">
+    发布需要先用手机号登录：去 <a href="library.html">图片库</a> 页登录后回到这里（登录状态会自动带过来）。
+  </div>
+  <div id="postForm" style="display:none">
+    <div class="row" style="margin-top:10px">
+      <input type="text" id="pTitle" placeholder="标题（最多 80 字）" maxlength="80" style="min-width:320px;flex:1 1 320px">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <textarea id="pText" placeholder="正文（可选，最多 2000 字）" maxlength="2000"></textarea>
+    </div>
+    <div class="note" style="margin-top:10px">选择自己图库里的图片（最多 9 张）：</div>
+    <div id="pImgs" class="libgrid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="primary" id="btnPost">发布到论坛</button>
+      <span class="status" id="postMsg"></span>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="name">最新帖子</div>
+  <div id="feed" class="list" style="margin-top:10px"></div>
+  <div class="empty" id="feedEmpty">还没有帖子</div>
+</section>
+</main>
+
+<footer>media-converter · 全部本地处理 · <a href="library.html">图片库</a> · <a href="forum.html">论坛</a> · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · <a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></footer>
+<script>
+/* 顶部导航下拉菜单（点击展开/收起，点击外围关闭） */
+(function(){
+  var items = document.querySelectorAll('.topbar .nav-item');
+  items.forEach(function(it){
+    var btn = it.querySelector(':scope > button');
+    if (!btn) return;
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = it.classList.contains('open');
+      items.forEach(function(o){ o.classList.remove('open'); });
+      if (!open) it.classList.add('open');
+    });
+  });
+  document.addEventListener('click', function(){
+    items.forEach(function(o){ o.classList.remove('open'); });
+  });
+})();
+</script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var API_BASE = 'https://1590169698-epcbwcsq5a.ap-chengdu.tencentscf.com';
+  var state = { accToken: null, phone: '', picking: [] };
+
+  function api(path, opts){
+    return fetch(API_BASE + path, opts).then(function(r){
+      return r.text().then(function(t){
+        var j = null;
+        try { j = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) {
+          if (j && j.error) throw new Error(j.error);
+          throw new Error('HTTP ' + r.status);
+        }
+        if (j === null) throw new Error('接口返回异常，请稍后再试');
+        return j;
+      });
+    }, function(){
+      throw new Error('无法连接论坛服务');
+    });
+  }
+  function post(path, body){
+    return api(path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body || {})});
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+  function fmtTime(ts){
+    var d = new Date(ts || 0);
+    function p(n){ return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  // ---------- 登录状态（与图片库页共用 localStorage） ----------
+  function renderLogin(){
+    var logged = !!state.accToken;
+    $('postLoginNote').style.display = logged ? 'none' : '';
+    $('postForm').style.display = logged ? '' : 'none';
+    if (logged) loadMyImages();
+  }
+
+  function loadMyImages(){
+    api('/api/account/me?token=' + encodeURIComponent(state.accToken)).then(function(j){
+      state.phone = j.phone || state.phone;
+      var libs = j.libraries || [];
+      $('pImgs').innerHTML = '<div class="note">正在读取图库…</div>';
+      if (!libs.length) {
+        $('pImgs').innerHTML = '<div class="note">你还没有图库，去 <a href="library.html">图片库</a> 创建一个并上传图片吧。</div>';
+        return;
+      }
+      var chain = Promise.resolve();
+      var all = [];
+      libs.forEach(function(l){
+        chain = chain.then(function(){
+          return api('/api/gallery/' + encodeURIComponent(l.id) + '/list?token=' + encodeURIComponent(state.accToken))
+            .then(function(m){
+              (m.images || []).forEach(function(im){
+                all.push({ galleryId: l.id, libName: l.name, img: im });
+              });
+            });
+        });
+      });
+      chain.then(function(){ renderPick(all); }).catch(function(e){
+        $('pImgs').innerHTML = '<div class="note">读取图库失败：' + esc(e.message) + '</div>';
+      });
+    }).catch(function(e){
+      $('pImgs').innerHTML = '<div class="note">' + esc(e.message) + '</div>';
+    });
+  }
+
+  function renderPick(all){
+    if (!all.length) {
+      $('pImgs').innerHTML = '<div class="note">你的图库里还没有图片，先去 <a href="library.html">图片库</a> 上传。</div>';
+      return;
+    }
+    var html = all.slice(0, 300).map(function(x, i){
+      var url = API_BASE + '/api/gallery/' + encodeURIComponent(x.galleryId) + '/image/' + encodeURIComponent(x.img.id) + '?token=' + encodeURIComponent(state.accToken);
+      return '<label class="libcard" style="cursor:pointer;display:block">'
+        + '<div class="im"><img loading="lazy" src="' + esc(url) + '" alt=""></div>'
+        + '<div class="ft"><input type="checkbox" data-g="' + esc(x.galleryId) + '" data-i="' + esc(x.img.id) + '"> '
+        + esc(x.libName) + '</div></label>';
+    }).join('');
+    $('pImgs').innerHTML = html;
+    Array.prototype.forEach.call($('pImgs').querySelectorAll('input[type=checkbox]'), function(cb){
+      cb.addEventListener('change', function(){
+        var n = $('pImgs').querySelectorAll('input[type=checkbox]:checked').length;
+        if (n > 9) { cb.checked = false; showMsg('最多选 9 张图片', 'err'); }
+      });
+    });
+  }
+
+  function showMsg(text, kind){
+    var e = $('postMsg');
+    e.textContent = text || '';
+    e.className = 'status' + (kind ? ' ' + kind : '');
+  }
+
+  $('btnPost').addEventListener('click', function(){
+    var title = ($('pTitle').value || '').trim();
+    var text = ($('pText').value || '').trim();
+    var picks = [];
+    Array.prototype.forEach.call($('pImgs').querySelectorAll('input[type=checkbox]:checked'), function(cb){
+      picks.push({ galleryId: cb.getAttribute('data-g'), imgId: cb.getAttribute('data-i') });
+    });
+    if (!title) { showMsg('请填写标题', 'err'); return; }
+    if (!picks.length) { showMsg('请至少选一张图片', 'err'); return; }
+    showMsg('正在发布…', 'busy');
+    post('/api/forum/post?token=' + encodeURIComponent(state.accToken), {title: title, text: text, images: picks})
+      .then(function(){
+        $('pTitle').value = ''; $('pText').value = '';
+        Array.prototype.forEach.call($('pImgs').querySelectorAll('input[type=checkbox]'), function(cb){ cb.checked = false; });
+        showMsg('发布成功', 'ok');
+        loadFeed();
+      })
+      .catch(function(e){ showMsg(e.message, 'err'); });
+  });
+
+  // ---------- 帖子列表 ----------
+  function loadFeed(){
+    api('/api/forum/list').then(function(j){
+      var posts = (j && j.posts) || [];
+      $('feedEmpty').style.display = posts.length ? 'none' : '';
+      var html = posts.map(function(p){
+        var imgs = (p.images || []).map(function(im){
+          var url = API_BASE + im.url;
+          return '<a href="' + esc(url) + '" target="_blank" rel="noopener">'
+            + '<img src="' + esc(url) + '" loading="lazy" alt="" '
+            + 'style="max-height:180px;max-width:240px;border-radius:8px;border:1px solid var(--line);object-fit:contain;background:#f1f4f9"></a>';
+        }).join('');
+        var mine = state.accToken && p.author === state.phone;
+        return '<article class="libcard" style="padding:14px">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'
+          + '<b style="font-size:15px">' + esc(p.title) + '</b>'
+          + '<span class="note">' + esc(p.author || '匿名') + ' · ' + fmtTime(p.created) + '</span>'
+          + '</div>'
+          + (p.text ? '<div class="note" style="margin-top:6px;white-space:pre-wrap;color:#374151">' + esc(p.text) + '</div>' : '')
+          + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' + imgs + '</div>'
+          + (mine ? '<div class="row" style="margin-top:8px"><button type="button" data-delpost="' + esc(p.id) + '">删除帖子</button></div>' : '')
+          + '</article>';
+      }).join('');
+      $('feed').innerHTML = html;
+      Array.prototype.forEach.call($('feed').querySelectorAll('[data-delpost]'), function(b){
+        b.addEventListener('click', function(){
+          if (!confirm('确定删除这篇帖子？')) return;
+          api('/api/forum/post/' + encodeURIComponent(b.getAttribute('data-delpost')) + '?token=' + encodeURIComponent(state.accToken), {method:'DELETE'})
+            .then(function(){ loadFeed(); })
+            .catch(function(e){ alert('删除失败：' + e.message); });
+        });
+      });
+    }).catch(function(e){
+      $('feed').innerHTML = '<div class="note">加载失败：' + esc(e.message) + '</div>';
+    });
+  }
+
+  // 初始化：读取登录态
+  try {
+    var t = localStorage.getItem('mc_acc_token');
+    if (t) {
+      state.accToken = t;
+      api('/api/account/me?token=' + encodeURIComponent(t)).then(function(j){
+        state.phone = j.phone || '';
+        renderLogin();
+      }).catch(function(){
+        state.accToken = null;
+        try { localStorage.removeItem('mc_acc_token'); } catch (e) {}
+        renderLogin();
+      });
+    } else {
+      renderLogin();
+    }
+  } catch (e) { renderLogin(); }
+
+  loadFeed();
+})();
+</script>
+
+</body>
+</html>
