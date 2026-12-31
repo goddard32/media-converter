@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>图片论坛 · 媒体格式转换器</title>
-<meta name="description" content="用户发布的图片展示：发布自己的图库图片到论坛，公开可看，不支持加好友。">
+<meta name="description" content="模板市场风格：用户发布的图片展示，按品牌/型号筛选，公开可看，不支持加好友。">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,43 +15,92 @@
   <circle cx="16" cy="17" r="2.8" fill="#0052d9"/>
   <circle cx="25.5" cy="11" r="1.4" fill="#fff" opacity=".85"/>
 </svg><span>媒体转换</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item"><a href="index.html">首页</a></div><div class="nav-item"><a href="library.html">图库</a></div><div class="nav-item active"><a href="forum.html">论坛</a></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub 仓库</a></div></div></nav><div class="nav-right"><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></div></div></div>
-<main>
-<header><h1>图片论坛</h1><p>用户发布的图片展示 · 仅展示，不提供加好友 / 私信</p></header>
-
-<section class="panel">
-  <div class="name">相机型号目录</div>
-  <div class="note" style="margin-top:6px">按相机型号查看帖子，每个型号有单独页面（二级目录）。</div>
-  <div id="models" class="row" style="margin-top:10px"></div>
-</section>
-
-<section class="panel">
-  <div class="name">发布图片到论坛</div>
-  <div class="note" id="postLoginNote" style="margin-top:8px">
-    发布需要先用手机号登录：去 <a href="library.html">图片库</a> 页登录后回到这里（登录状态会自动带过来）。
+<main><style>
+.mt-wrap{max-width:560px;margin:0 auto;padding:0 12px 96px}
+.mt-headline{text-align:center;font-size:20px;font-weight:700;padding:16px 0 8px;color:#111827}
+.mt-tabs{display:flex;justify-content:center;gap:6px;margin:2px 0 10px}
+.mt-tab{border:0;background:transparent;color:#5b6577;font-size:15px;padding:6px 18px;border-radius:999px;cursor:pointer}
+.mt-tab.active{color:#0052d9;font-weight:700;background:#e8f1ff}
+.mt-brands{display:flex;gap:4px;overflow-x:auto;padding:2px 0 10px;white-space:nowrap;-webkit-overflow-scrolling:touch}
+.mt-chip{flex:0 0 auto;border:0;background:transparent;color:#46516a;font-size:14.5px;padding:6px 10px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block}
+.mt-chip span{font-size:11px;color:#9aa4b5}
+.mt-chip.active{color:#0052d9;font-weight:700;background:#e8f1ff}
+.mt-card{background:#e8f2ff;border-radius:14px;margin:0 0 14px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+.mt-head{display:flex;align-items:center;gap:8px;padding:10px 12px 8px}
+.mt-avatar{width:26px;height:26px;border-radius:50%;background:#ffd23f;color:#7a5b00;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:0 0 auto}
+.mt-author{font-size:14px;font-weight:600;color:#243049}
+.mt-like{margin-left:auto;border:0;background:transparent;color:#4a5568;font-size:16px;cursor:pointer;display:flex;align-items:center;gap:4px;padding:2px 4px}
+.mt-like b{font-size:13px;font-weight:500}
+.mt-like.on{color:#e0245e}
+.mt-img{padding:0 10px;display:flex;flex-direction:column;gap:6px}
+.mt-img a{display:block}
+.mt-img img{width:100%;display:block;border-radius:8px;max-height:460px;object-fit:contain;background:#fff}
+.mt-info{display:flex;justify-content:space-between;gap:10px;padding:10px 12px 2px;font-size:12px;color:#2b394f}
+.mt-cam b{font-size:13px;margin-right:6px}
+.mt-cam span{font-weight:600}
+.mt-params{text-align:right;line-height:1.5;color:#2b394f}
+.mt-tags{display:flex;gap:6px;flex-wrap:wrap;padding:6px 12px 0}
+.mt-tag{font-size:12px;color:#2f7db8;background:#fff;border:1px solid #cfe3fb;padding:2px 8px;border-radius:6px}
+.mt-tag.warm{color:#b7791f;border-color:#f3d7a7;background:#fffaf0}
+.mt-date{padding:6px 12px 12px;color:#6b7280;font-size:12.5px}
+.mt-date .mt-del{border:0;background:none;color:#c0392b;font-size:12px;cursor:pointer;margin-left:8px;padding:0}
+.mt-text{padding:0 12px 10px;color:#374151;font-size:13px;white-space:pre-wrap;word-break:break-word}
+.mt-empty{color:#8a94a6;text-align:center;padding:28px 6px;font-size:14px}
+.mt-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e6e9ef;display:flex;justify-content:space-around;padding:7px 0 9px;z-index:60;max-width:560px;margin:0 auto}
+.mt-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#6b7280;font-size:11.5px}
+.mt-nav a.on{color:#0052d9;font-weight:600}
+.mt-nav .ico{font-size:17px;line-height:1}
+.mt-fab{position:fixed;right:18px;bottom:82px;width:50px;height:50px;border-radius:50%;border:0;background:#0052d9;color:#fff;font-size:26px;line-height:1;box-shadow:0 6px 18px rgba(0,82,217,.35);cursor:pointer;z-index:70}
+.mt-sheet{position:fixed;left:0;right:0;bottom:0;z-index:90;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(15,23,42,.2);max-width:560px;margin:0 auto;max-height:88vh;overflow:auto;padding:14px 14px 18px}
+.mt-sheet-head{display:flex;justify-content:space-between;align-items:center;font-size:16px}
+.mt-sheet-head button{border:0;background:#f1f3f7;border-radius:50%;width:28px;height:28px;font-size:14px;cursor:pointer;color:#555}
+.mt-sheet input,.mt-sheet textarea{width:100%;margin-top:8px;box-sizing:border-box;font:inherit;border:1px solid #dfe4ec;border-radius:8px;padding:8px 10px;outline:none;background:#fff;color:#1f2937}
+.mt-sheet textarea{min-height:70px;resize:vertical}
+.mt-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}
+.mt-pick label{border:1px solid #dfe4ec;border-radius:10px;overflow:hidden;cursor:pointer;background:#fff;display:block}
+.mt-pick img{width:100%;height:96px;object-fit:cover;display:block;background:#f1f4f9}
+.mt-pick .pk{padding:6px 8px;font-size:12px;color:#374151;display:flex;gap:4px;align-items:center}
+.mt-note{color:#6b7280;font-size:13px}
+.mt-models{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:10px}
+.mt-models a{display:block;text-decoration:none;background:#e8f2ff;border-radius:12px;padding:12px;color:#1f2937}
+.mt-models a b{display:block;font-size:14px}
+.mt-models a span{font-size:12px;color:#6b7280}
+</style>
+<div class="mt-wrap">
+  <div class="mt-headline">模板市场</div>
+  <div class="mt-tabs">
+    <button class="mt-tab active" data-sort="new">最新</button>
+    <button class="mt-tab" data-sort="hot">最热</button>
   </div>
-  <div id="postForm" style="display:none">
+  <div class="mt-brands" id="brands"></div>
+  <div id="feed"></div>
+  <div class="mt-empty" id="feedEmpty">还没有帖子</div>
+</div>
+<button class="mt-fab" id="fabPost" title="发布到论坛">＋</button>
+
+<div class="mt-sheet" id="sheet" style="display:none">
+  <div class="mt-sheet-head"><b>发布图片到论坛</b><button id="sheetClose">✕</button></div>
+  <div class="mt-note" id="sheetNote" style="margin-top:8px"></div>
+  <div id="sheetForm">
+    <input type="text" id="pTitle" placeholder="标题（最多 80 字）" maxlength="80">
+    <textarea id="pText" placeholder="正文（可选，最多 2000 字）" maxlength="2000"></textarea>
+    <input type="text" id="pTags" placeholder="标签，用逗号分隔，例如：风光, 人像">
+    <div class="mt-note" style="margin-top:8px">选择自己图库里的图片（最多 9 张）：</div>
+    <div id="pImgs" class="mt-pick"></div>
     <div class="row" style="margin-top:10px">
-      <input type="text" id="pTitle" placeholder="标题（最多 80 字）" maxlength="80" style="min-width:320px;flex:1 1 320px">
-    </div>
-    <div class="row" style="margin-top:8px">
-      <textarea id="pText" placeholder="正文（可选，最多 2000 字）" maxlength="2000"></textarea>
-    </div>
-    <div class="note" style="margin-top:10px">选择自己图库里的图片（最多 9 张）：</div>
-    <div id="pImgs" class="libgrid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))"></div>
-    <div class="row" style="margin-top:12px">
-      <button class="primary" id="btnPost">发布到论坛</button>
+      <button class="primary" id="btnPost">发布</button>
       <span class="status" id="postMsg"></span>
     </div>
   </div>
-</section>
-
-<section class="panel">
-  <div class="name">最新帖子</div>
-  <div id="feed" class="list" style="margin-top:10px"></div>
-  <div class="empty" id="feedEmpty">还没有帖子</div>
-</section>
+</div>
+<nav class="mt-nav">
+  <a href="index.html"><span class="ico">🏠</span>首页</a>
+  <a href="library.html"><span class="ico">🖼️</span>图库</a>
+  <a href="forum.html" class="on"><span class="ico">🔥</span>论坛</a>
+  <a href="guide.html"><span class="ico">📖</span>指南</a>
+  <a href="library.html"><span class="ico">👤</span>我的</a>
+</nav>
 </main>
-
 <footer>media-converter · 全部本地处理 · <a href="library.html">图片库</a> · <a href="forum.html">论坛</a> · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · <a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></footer>
 <script>
 /* 顶部导航下拉菜单（点击展开/收起，点击外围关闭） */
@@ -76,23 +125,22 @@
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var API_BASE = 'https://1590169698-epcbwcsq5a.ap-chengdu.tencentscf.com';
-  var state = { accToken: null, phone: '', picking: [] };
+  var state = { accToken: null, phone: '', sort: 'new', brand: '', likes: {} };
+
+  try {
+    (JSON.parse(localStorage.getItem('mc_likes') || '[]') || []).forEach(function(id){ state.likes[id] = 1; });
+  } catch (e) {}
 
   function api(path, opts){
     return fetch(API_BASE + path, opts).then(function(r){
       return r.text().then(function(t){
         var j = null;
         try { j = t ? JSON.parse(t) : null; } catch (e) {}
-        if (!r.ok) {
-          if (j && j.error) throw new Error(j.error);
-          throw new Error('HTTP ' + r.status);
-        }
-        if (j === null) throw new Error('接口返回异常，请稍后再试');
+        if (!r.ok) { if (j && j.error) throw new Error(j.error); throw new Error('HTTP ' + r.status); }
+        if (j === null) throw new Error('接口返回异常');
         return j;
       });
-    }, function(){
-      throw new Error('无法连接论坛服务');
-    });
+    }, function(){ throw new Error('无法连接论坛服务'); });
   }
   function post(path, body){
     return api(path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body || {})});
@@ -102,68 +150,164 @@
       return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
     });
   }
-  function fmtTime(ts){
+  function fmtDate(ts){
     var d = new Date(ts || 0);
     function p(n){ return n < 10 ? '0' + n : '' + n; }
-    return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
   }
 
-  // ---------- 登录状态（与图片库页共用 localStorage） ----------
-  function renderLogin(){
-    var logged = !!state.accToken;
-    $('postLoginNote').style.display = logged ? 'none' : '';
-    $('postForm').style.display = logged ? '' : 'none';
-    if (logged) loadMyImages();
+  var BRAND_CN = {CANON:'佳能', NIKON:'尼康', SONY:'索尼', FUJIFILM:'富士', PANASONIC:'松下', OLYMPUS:'奥林巴斯',
+    LEICA:'徕卡', HASSELBLAD:'哈苏', APPLE:'iPhone', XIAOMI:'小米', HUAWEI:'华为', SAMSUNG:'三星', PENTAX:'宾得', RICOH:'理光'};
+  function brandLabel(make){
+    var m = String(make || '').toUpperCase();
+    return BRAND_CN[m] || make || '';
+  }
+  function exposureText(v){ if (!v) return ''; return v >= 1 ? (+v).toFixed(1) + 's' : '1/' + Math.round(1 / v) + 's'; }
+  function paramsText(im){
+    var arr = [];
+    if (im.focal) arr.push(Math.round(im.focal) + 'mm');
+    if (im.aperture) arr.push('F' + (+im.aperture).toFixed(1));
+    if (im.exposure) arr.push(exposureText(im.exposure));
+    if (im.iso) arr.push('ISO' + im.iso);
+    return arr.join(' ');
+  }
+
+  function renderCard(p){
+    var first = (p.images || [])[0] || {};
+    var imgs = (p.images || []).map(function(im){
+      var url = API_BASE + im.url;
+      return '<a href="' + esc(url) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(url) + '" alt=""></a>';
+    }).join('');
+    var tags = [];
+    if (first.make) tags.push({t: '#' + brandLabel(first.make), warm: false});
+    (p.tags || []).forEach(function(t){ tags.push({t: '#' + t, warm: true}); });
+    var liked = !!state.likes[p.id];
+    var author = p.author || '匿名';
+    var mine = state.accToken && p.author === state.phone;
+    return '<article class="mt-card">'
+      + '<div class="mt-head">'
+      +   '<span class="mt-avatar">' + esc(author.slice(0, 1)) + '</span>'
+      +   '<span class="mt-author">' + esc(author) + '</span>'
+      +   '<button class="mt-like' + (liked ? ' on' : '') + '" data-like="' + esc(p.id) + '">'
+      +     (liked ? '♥' : '♡') + ' <b>' + (p.likes || 0) + '</b></button>'
+      + '</div>'
+      + '<div class="mt-img">' + imgs + '</div>'
+      + '<div class="mt-info">'
+      +   '<div class="mt-cam"><b>' + esc(brandLabel(first.make) || '—') + '</b><span>' + esc(first.model || '') + '</span></div>'
+      +   '<div class="mt-params">' + esc(paramsText(first)) + (first.lens ? '<br>' + esc(first.lens) : '') + '</div>'
+      + '</div>'
+      + (tags.length ? '<div class="mt-tags">' + tags.map(function(x){
+          return '<span class="mt-tag' + (x.warm ? ' warm' : '') + '">' + esc(x.t) + '</span>';
+        }).join('') + '</div>' : '')
+      + '<div class="mt-date">' + fmtDate(p.created) + (p.title ? ' · ' + esc(p.title) : '')
+      +   (mine ? '<button class="mt-del" data-del="' + esc(p.id) + '">删除</button>' : '') + '</div>'
+      + (p.text ? '<div class="mt-text">' + esc(p.text) + '</div>' : '')
+      + '</article>';
+  }
+
+  function bindFeed(){
+    Array.prototype.forEach.call($('feed').querySelectorAll('[data-like]'), function(b){
+      b.addEventListener('click', function(){
+        var id = b.getAttribute('data-like');
+        if (state.likes[id]) return;
+        post('/api/forum/like/' + encodeURIComponent(id)).then(function(j){
+          state.likes[id] = 1;
+          try { localStorage.setItem('mc_likes', JSON.stringify(Object.keys(state.likes))); } catch (e) {}
+          b.className = 'mt-like on';
+          b.innerHTML = '♥ <b>' + (j.likes || 0) + '</b>';
+        }).catch(function(){});
+      });
+    });
+    Array.prototype.forEach.call($('feed').querySelectorAll('[data-del]'), function(b){
+      b.addEventListener('click', function(){
+        if (!confirm('确定删除这篇帖子？')) return;
+        api('/api/forum/post/' + encodeURIComponent(b.getAttribute('data-del')) + '?token=' + encodeURIComponent(state.accToken), {method:'DELETE'})
+          .then(function(){ loadFeed(); })
+          .catch(function(e){ alert('删除失败：' + e.message); });
+      });
+    });
+  }
+
+  function loadFeed(){
+    var q = '?sort=' + state.sort + (state.brand ? '&brand=' + encodeURIComponent(state.brand) : '');
+    api('/api/forum/list' + q).then(function(j){
+      var posts = (j && j.posts) || [];
+      $('feedEmpty').style.display = posts.length ? 'none' : '';
+      $('feed').innerHTML = posts.map(renderCard).join('');
+      bindFeed();
+    }).catch(function(e){
+      $('feed').innerHTML = '<div class="mt-note">加载失败：' + esc(e.message) + '</div>';
+    });
+  }
+
+  function loadBrands(){
+    api('/api/forum/brands').then(function(j){
+      var bs = (j && j.brands) || [];
+      var html = '<button class="mt-chip' + (state.brand === '' ? ' active' : '') + '" data-brand="">推荐</button>';
+      bs.forEach(function(b){
+        html += '<button class="mt-chip' + (state.brand === b.brand ? ' active' : '') + '" data-brand="' + esc(b.brand) + '">'
+          + esc(brandLabel(b.brand)) + ' <span>(' + b.count + ')</span></button>';
+      });
+      html += '<a class="mt-chip" href="forum-models.html">按型号浏览 →</a>';
+      $('brands').innerHTML = html;
+      Array.prototype.forEach.call($('brands').querySelectorAll('button[data-brand]'), function(b){
+        b.addEventListener('click', function(){
+          state.brand = b.getAttribute('data-brand');
+          loadBrands();
+          loadFeed();
+        });
+      });
+    }).catch(function(e){
+      $('brands').innerHTML = '<span class="mt-note">' + esc(e.message) + '</span>';
+    });
+  }
+
+  function loadFeedAndBrands(){ loadFeed(); loadBrands(); }
+
+  function sheetLogin(){
+    var note = $('sheetNote');
+    if (!state.accToken) {
+      note.innerHTML = '发布需要先用手机号登录：去 <a href="library.html">图片库</a> 页登录后再回来。';
+      return false;
+    }
+    note.innerHTML = '当前登录：<b>' + esc(state.phone) + '</b>，只能选择自己图库里的图片。';
+    return true;
   }
 
   function loadMyImages(){
+    $('pImgs').innerHTML = '<div class="mt-note">正在读取图库…</div>';
     api('/api/account/me?token=' + encodeURIComponent(state.accToken)).then(function(j){
       state.phone = j.phone || state.phone;
       var libs = j.libraries || [];
-      $('pImgs').innerHTML = '<div class="note">正在读取图库…</div>';
       if (!libs.length) {
-        $('pImgs').innerHTML = '<div class="note">你还没有图库，去 <a href="library.html">图片库</a> 创建一个并上传图片吧。</div>';
+        $('pImgs').innerHTML = '<div class="mt-note">你还没有图库，去 <a href="library.html">图片库</a> 创建一个并上传图片吧。</div>';
         return;
       }
-      var chain = Promise.resolve();
-      var all = [];
+      var chain = Promise.resolve(), all = [];
       libs.forEach(function(l){
         chain = chain.then(function(){
           return api('/api/gallery/' + encodeURIComponent(l.id) + '/list?token=' + encodeURIComponent(state.accToken))
             .then(function(m){
-              (m.images || []).forEach(function(im){
-                all.push({ galleryId: l.id, libName: l.name, img: im });
-              });
+              (m.images || []).forEach(function(im){ all.push({ galleryId: l.id, libName: l.name, img: im }); });
             });
         });
       });
-      chain.then(function(){ renderPick(all); }).catch(function(e){
-        $('pImgs').innerHTML = '<div class="note">读取图库失败：' + esc(e.message) + '</div>';
-      });
-    }).catch(function(e){
-      $('pImgs').innerHTML = '<div class="note">' + esc(e.message) + '</div>';
-    });
-  }
-
-  function renderPick(all){
-    if (!all.length) {
-      $('pImgs').innerHTML = '<div class="note">你的图库里还没有图片，先去 <a href="library.html">图片库</a> 上传。</div>';
-      return;
-    }
-    var html = all.slice(0, 300).map(function(x, i){
-      var url = API_BASE + '/api/gallery/' + encodeURIComponent(x.galleryId) + '/image/' + encodeURIComponent(x.img.id) + '?token=' + encodeURIComponent(state.accToken);
-      return '<label class="libcard" style="cursor:pointer;display:block">'
-        + '<div class="im"><img loading="lazy" src="' + esc(url) + '" alt=""></div>'
-        + '<div class="ft"><input type="checkbox" data-g="' + esc(x.galleryId) + '" data-i="' + esc(x.img.id) + '"> '
-        + esc(x.libName) + (x.img.model ? ' · 📷 ' + esc(x.img.model) : '') + '</div></label>';
-    }).join('');
-    $('pImgs').innerHTML = html;
-    Array.prototype.forEach.call($('pImgs').querySelectorAll('input[type=checkbox]'), function(cb){
-      cb.addEventListener('change', function(){
-        var n = $('pImgs').querySelectorAll('input[type=checkbox]:checked').length;
-        if (n > 9) { cb.checked = false; showMsg('最多选 9 张图片', 'err'); }
-      });
-    });
+      chain.then(function(){
+        if (!all.length) { $('pImgs').innerHTML = '<div class="mt-note">图库里还没有图片，去图片库上传。</div>'; return; }
+        $('pImgs').innerHTML = all.slice(0, 300).map(function(x){
+          var url = API_BASE + '/api/gallery/' + encodeURIComponent(x.galleryId) + '/image/' + encodeURIComponent(x.img.id) + '?token=' + encodeURIComponent(state.accToken);
+          return '<label><img loading="lazy" src="' + esc(url) + '" alt="">'
+            + '<div class="pk"><input type="checkbox" data-g="' + esc(x.galleryId) + '" data-i="' + esc(x.img.id) + '">'
+            + esc(x.img.model || x.img.name || '') + '</div></label>';
+        }).join('');
+        Array.prototype.forEach.call($('pImgs').querySelectorAll('input[type=checkbox]'), function(cb){
+          cb.addEventListener('change', function(){
+            var n = $('pImgs').querySelectorAll('input[type=checkbox]:checked').length;
+            if (n > 9) { cb.checked = false; showMsg('最多选 9 张图片', 'err'); }
+          });
+        });
+      }).catch(function(e){ $('pImgs').innerHTML = '<div class="mt-note">' + esc(e.message) + '</div>'; });
+    }).catch(function(e){ $('pImgs').innerHTML = '<div class="mt-note">' + esc(e.message) + '</div>'; });
   }
 
   function showMsg(text, kind){
@@ -172,7 +316,16 @@
     e.className = 'status' + (kind ? ' ' + kind : '');
   }
 
+  function openSheet(){
+    $('sheet').style.display = '';
+    if (sheetLogin()) loadMyImages();
+    else $('pImgs').innerHTML = '';
+  }
+  $('fabPost').addEventListener('click', openSheet);
+  $('sheetClose').addEventListener('click', function(){ $('sheet').style.display = 'none'; });
+
   $('btnPost').addEventListener('click', function(){
+    if (!state.accToken) { showMsg('请先登录', 'err'); return; }
     var title = ($('pTitle').value || '').trim();
     var text = ($('pText').value || '').trim();
     var picks = [];
@@ -181,99 +334,42 @@
     });
     if (!title) { showMsg('请填写标题', 'err'); return; }
     if (!picks.length) { showMsg('请至少选一张图片', 'err'); return; }
+    var tags = ($('pTags').value || '').split(/[,，]/).map(function(s){ return s.trim(); }).filter(Boolean);
     showMsg('正在发布…', 'busy');
-    post('/api/forum/post?token=' + encodeURIComponent(state.accToken), {title: title, text: text, images: picks})
+    post('/api/forum/post?token=' + encodeURIComponent(state.accToken), {title: title, text: text, images: picks, tags: tags})
       .then(function(){
-        $('pTitle').value = ''; $('pText').value = '';
+        $('pTitle').value = ''; $('pText').value = ''; $('pTags').value = '';
         Array.prototype.forEach.call($('pImgs').querySelectorAll('input[type=checkbox]'), function(cb){ cb.checked = false; });
         showMsg('发布成功', 'ok');
-        loadFeed();
+        $('sheet').style.display = 'none';
+        loadFeedAndBrands();
       })
       .catch(function(e){ showMsg(e.message, 'err'); });
   });
 
-  // ---------- 相机型号目录 ----------
-  function loadModels(){
-    api('/api/forum/models').then(function(j){
-      var ms = (j && j.models) || [];
-      if (!ms.length) {
-        $('models').innerHTML = '<div class="note">还没有带相机型号的帖子（上传带 EXIF 的相机照片后自动识别型号）。</div>';
-        return;
-      }
-      $('models').innerHTML = ms.map(function(m){
-        return '<a class="dl" href="forum-model.html?model=' + encodeURIComponent(m.model) + '">📷 ' + esc(m.model)
-          + ' <span class="note">（' + m.count + '）</span></a>';
-      }).join('');
-    }).catch(function(e){
-      $('models').innerHTML = '<div class="note">读取型号失败：' + esc(e.message) + '</div>';
-    });
-  }
-
-  // ---------- 帖子列表 ----------
-  function loadFeed(){
-    api('/api/forum/list').then(function(j){
-      var posts = (j && j.posts) || [];
-      $('feedEmpty').style.display = posts.length ? 'none' : '';
-      var html = posts.map(function(p){
-        var imgs = (p.images || []).map(function(im){
-          var url = API_BASE + im.url;
-          return '<a href="' + esc(url) + '" target="_blank" rel="noopener">'
-            + '<img src="' + esc(url) + '" loading="lazy" alt="" '
-            + 'style="max-height:180px;max-width:240px;border-radius:8px;border:1px solid var(--line);object-fit:contain;background:#f1f4f9"></a>';
-        }).join('');
-        var mine = state.accToken && p.author === state.phone;
-        return '<article class="libcard" style="padding:14px">'
-          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'
-          + '<b style="font-size:15px">' + esc(p.title) + '</b>'
-          + '<span class="note">' + esc(p.author || '匿名') + ' · ' + fmtTime(p.created)
-          + (function(){
-              var ms = [];
-              (p.images || []).forEach(function(im){ if (im.model && ms.indexOf(im.model) < 0) ms.push(im.model); });
-              return ms.length ? ' · ' + ms.map(function(m){
-                return '<a href="forum-model.html?model=' + encodeURIComponent(m) + '">📷 ' + esc(m) + '</a>';
-              }).join('、') : '';
-            })()
-          + '</span>'
-          + '</div>'
-          + (p.text ? '<div class="note" style="margin-top:6px;white-space:pre-wrap;color:#374151">' + esc(p.text) + '</div>' : '')
-          + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' + imgs + '</div>'
-          + (mine ? '<div class="row" style="margin-top:8px"><button type="button" data-delpost="' + esc(p.id) + '">删除帖子</button></div>' : '')
-          + '</article>';
-      }).join('');
-      $('feed').innerHTML = html;
-      Array.prototype.forEach.call($('feed').querySelectorAll('[data-delpost]'), function(b){
-        b.addEventListener('click', function(){
-          if (!confirm('确定删除这篇帖子？')) return;
-          api('/api/forum/post/' + encodeURIComponent(b.getAttribute('data-delpost')) + '?token=' + encodeURIComponent(state.accToken), {method:'DELETE'})
-            .then(function(){ loadFeed(); })
-            .catch(function(e){ alert('删除失败：' + e.message); });
-        });
-      });
-    }).catch(function(e){
-      $('feed').innerHTML = '<div class="note">加载失败：' + esc(e.message) + '</div>';
-    });
-  }
-
-  // 初始化：读取登录态
   try {
     var t = localStorage.getItem('mc_acc_token');
     if (t) {
       state.accToken = t;
       api('/api/account/me?token=' + encodeURIComponent(t)).then(function(j){
         state.phone = j.phone || '';
-        renderLogin();
       }).catch(function(){
         state.accToken = null;
         try { localStorage.removeItem('mc_acc_token'); } catch (e) {}
-        renderLogin();
       });
-    } else {
-      renderLogin();
     }
-  } catch (e) { renderLogin(); }
+  } catch (e) {}
 
-  loadFeed();
-  loadModels();
+  Array.prototype.forEach.call(document.querySelectorAll('.mt-tab'), function(b){
+    b.addEventListener('click', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.mt-tab'), function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      state.sort = b.getAttribute('data-sort');
+      loadFeed();
+    });
+  });
+
+  loadFeedAndBrands();
 })();
 </script>
 
