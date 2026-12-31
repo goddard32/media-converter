@@ -223,7 +223,7 @@
       $('libEmpty').style.display = imgs.length ? 'none' : '';
       var html = '';
       imgs.forEach(function(img){
-        var url = '/api/gallery/' + encodeURIComponent(state.id) + '/image/' + encodeURIComponent(img.id) + '?token=' + encodeURIComponent(state.token);
+        var url = API_BASE + '/api/gallery/' + encodeURIComponent(state.id) + '/image/' + encodeURIComponent(img.id) + '?token=' + encodeURIComponent(state.token);
         html += '<div class="libcard">'
           + '<div class="im"><img loading="lazy" src="' + esc(url) + '" alt=""></div>'
           + '<div class="ft"><div class="nm" title="' + esc(img.name) + '">' + esc(img.name) + '</div>'
