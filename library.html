@@ -55,7 +55,7 @@
 <section class="panel">
   <div class="note">
     使用方式：新建库 → 得到分享链接和库 ID → 把链接和密码发给别人；对方打开链接、输入密码，就能看到库里的图片并下载或继续上传。<br>
-    图片保存在运行本页面的服务器上（Node.js，见 <code>server.js</code>）。当页面部署在 GitHub Pages 等纯静态空间时，图库服务不可用，页面会给出提示。
+    图片保存在腾讯云 COS 对象存储，接口由云函数 SCF 提供（当前 API：<code>1590169698-epcbwcsq5a.ap-chengdu.tencentscf.com</code>）；本页面可以直接部署在 GitHub Pages 等静态空间。
   </div>
 </section>
 </main>
@@ -84,9 +84,10 @@
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var state = { id: null, token: null, name: '', pwd: '' };
+  var API_BASE = 'https://1590169698-epcbwcsq5a.ap-chengdu.tencentscf.com';
 
   function api(path, opts){
-    return fetch(path, opts).then(function(r){
+    return fetch(API_BASE + path, opts).then(function(r){
       return r.text().then(function(t){
         var j = null;
         try { j = t ? JSON.parse(t) : null; } catch(e) {}
@@ -222,28 +223,36 @@
 
   $('btnRefresh').addEventListener('click', function(){ refresh(); });
 
+  function uploadOne(file){
+    return post('/api/gallery/' + encodeURIComponent(state.id) + '/sign?token=' + encodeURIComponent(state.token),
+        {name: file.name, type: file.type || 'image/jpeg'})
+      .then(function(sign){
+        return fetch(sign.url, {method: 'PUT', headers: {'Content-Type': 'application/octet-stream'}, body: file})
+          .then(function(r){
+            if (!r.ok) throw new Error('上传到对象存储失败 ' + r.status);
+            return post('/api/gallery/' + encodeURIComponent(state.id) + '/register?token=' + encodeURIComponent(state.token),
+              {imgId: sign.imgId, key: sign.key, name: file.name, type: file.type || 'image/jpeg', size: file.size});
+          });
+      });
+  }
+
   $('btnUpload').addEventListener('click', function(){
     if (!state.id) return;
     var files = $('libFile').files;
     if (!files || !files.length) { show('libStatus', '请先选择图片', 'err'); return; }
     show('libStatus', '正在上传 ' + files.length + ' 张…', 'busy');
-    var arr = [];
-    var chain = Promise.resolve();
+    var chain = Promise.resolve(), done = 0, failed = 0;
     Array.prototype.forEach.call(files, function(f){
       chain = chain.then(function(){
-        return readFileBase64(f).then(function(b64){
-          arr.push({name: f.name, type: f.type || 'image/jpeg', data: b64});
-        });
+        return uploadOne(f).then(function(){ done++; }, function(e){ failed++; console.error(e); });
+      }).then(function(){
+        show('libStatus', '已上传 ' + done + '/' + files.length + (failed ? ('（失败 ' + failed + '）') : ''), '');
       });
     });
     chain.then(function(){
-      return post('/api/gallery/' + encodeURIComponent(state.id) + '/upload?token=' + encodeURIComponent(state.token), {files: arr});
-    }).then(function(){
       $('libFile').value = '';
-      show('libStatus', '上传完成', 'ok');
+      show('libStatus', '上传完成：成功 ' + done + ' 张' + (failed ? '，失败 ' + failed + ' 张' : ''), failed ? 'err' : 'ok');
       return refresh();
-    }).catch(function(e){
-      show('libStatus', '上传失败：' + e.message, 'err');
     });
   });
 
