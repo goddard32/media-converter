@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>相机型号 · 媒体格式转换器</title>
+<meta name="description" content="按相机型号查看论坛帖子。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="2.5" y="7" width="27" height="20" rx="4.5" fill="#0052d9"/>
+  <rect x="11" y="3.5" width="10" height="6" rx="2.2" fill="#0052d9"/>
+  <circle cx="16" cy="17" r="6" fill="#fff"/>
+  <circle cx="16" cy="17" r="2.8" fill="#0052d9"/>
+  <circle cx="25.5" cy="11" r="1.4" fill="#fff" opacity=".85"/>
+</svg><span>媒体转换</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item"><a href="index.html">首页</a></div><div class="nav-item"><a href="library.html">图库</a></div><div class="nav-item active"><a href="forum.html">论坛</a></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub 仓库</a></div></div></nav><div class="nav-right"><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></div></div></div>
+<main>
+<header><h1 id="modelTitle">相机型号</h1><p>该型号下用户发布的图片帖子</p></header>
+
+<section class="panel">
+  <div class="row">
+    <a class="dl" href="forum.html">← 返回论坛</a>
+    <span class="note" id="modelCount"></span>
+  </div>
+  <div id="modelNav" class="row" style="margin-top:10px"></div>
+</section>
+
+<section class="panel">
+  <div class="name">该型号的帖子</div>
+  <div id="mfeed" class="list" style="margin-top:10px"></div>
+  <div class="empty" id="mfeedEmpty">该型号下还没有帖子</div>
+</section>
+</main>
+
+<footer>media-converter · 全部本地处理 · <a href="library.html">图片库</a> · <a href="forum.html">论坛</a> · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · <a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></footer>
+<script>
+/* 顶部导航下拉菜单（点击展开/收起，点击外围关闭） */
+(function(){
+  var items = document.querySelectorAll('.topbar .nav-item');
+  items.forEach(function(it){
+    var btn = it.querySelector(':scope > button');
+    if (!btn) return;
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = it.classList.contains('open');
+      items.forEach(function(o){ o.classList.remove('open'); });
+      if (!open) it.classList.add('open');
+    });
+  });
+  document.addEventListener('click', function(){
+    items.forEach(function(o){ o.classList.remove('open'); });
+  });
+})();
+</script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var API_BASE = 'https://1590169698-epcbwcsq5a.ap-chengdu.tencentscf.com';
+  var state = { accToken: null, phone: '' };
+
+  function api(path, opts){
+    return fetch(API_BASE + path, opts).then(function(r){
+      return r.text().then(function(t){
+        var j = null;
+        try { j = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) { if (j && j.error) throw new Error(j.error); throw new Error('HTTP ' + r.status); }
+        if (j === null) throw new Error('接口返回异常');
+        return j;
+      });
+    }, function(){ throw new Error('无法连接论坛服务'); });
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+  function fmtTime(ts){
+    var d = new Date(ts || 0);
+    function p(n){ return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  var m = location.search.match(/[?&]model=([^&]+)/);
+  var model = m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+  $('modelTitle').textContent = model ? ('📷 ' + model) : '相机型号';
+
+  function loadNav(){
+    api('/api/forum/models').then(function(j){
+      var ms = (j && j.models) || [];
+      $('modelNav').innerHTML = ms.map(function(x){
+        var cur = x.model === model ? ' style="border-color:var(--accent);color:var(--accent)"' : '';
+        return '<a class="dl" href="forum-model.html?model=' + encodeURIComponent(x.model) + '"' + cur + '>'
+          + esc(x.model) + ' <span class="note">（' + x.count + '）</span></a>';
+      }).join('');
+    }).catch(function(){});
+  }
+
+  function loadFeed(){
+    api('/api/forum/list?model=' + encodeURIComponent(model)).then(function(j){
+      var posts = (j && j.posts) || [];
+      $('modelCount').textContent = '共 ' + posts.length + ' 篇帖子';
+      $('mfeedEmpty').style.display = posts.length ? 'none' : '';
+      $('mfeed').innerHTML = posts.map(function(p){
+        var imgs = (p.images || []).map(function(im){
+          var url = API_BASE + im.url;
+          return '<a href="' + esc(url) + '" target="_blank" rel="noopener">'
+            + '<img src="' + esc(url) + '" loading="lazy" alt="" '
+            + 'style="max-height:180px;max-width:240px;border-radius:8px;border:1px solid var(--line);object-fit:contain;background:#f1f4f9"></a>';
+        }).join('');
+        var mine = state.accToken && p.author === state.phone;
+        return '<article class="libcard" style="padding:14px">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'
+          + '<b style="font-size:15px">' + esc(p.title) + '</b>'
+          + '<span class="note">' + esc(p.author || '匿名') + ' · ' + fmtTime(p.created) + '</span>'
+          + '</div>'
+          + (p.text ? '<div class="note" style="margin-top:6px;white-space:pre-wrap;color:#374151">' + esc(p.text) + '</div>' : '')
+          + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' + imgs + '</div>'
+          + (mine ? '<div class="row" style="margin-top:8px"><button type="button" data-delpost="' + esc(p.id) + '">删除帖子</button></div>' : '')
+          + '</article>';
+      }).join('');
+      Array.prototype.forEach.call($('mfeed').querySelectorAll('[data-delpost]'), function(b){
+        b.addEventListener('click', function(){
+          if (!confirm('确定删除这篇帖子？')) return;
+          api('/api/forum/post/' + encodeURIComponent(b.getAttribute('data-delpost')) + '?token=' + encodeURIComponent(state.accToken), {method:'DELETE'})
+            .then(function(){ loadFeed(); })
+            .catch(function(e){ alert('删除失败：' + e.message); });
+        });
+      });
+    }).catch(function(e){
+      $('mfeed').innerHTML = '<div class="note">加载失败：' + esc(e.message) + '</div>';
+    });
+  }
+
+  try {
+    var t = localStorage.getItem('mc_acc_token');
+    if (t) {
+      state.accToken = t;
+      api('/api/account/me?token=' + encodeURIComponent(t)).then(function(j){
+        state.phone = j.phone || '';
+        loadFeed();
+      }).catch(function(){ state.accToken = null; loadFeed(); });
+    } else loadFeed();
+  } catch (e) { loadFeed(); }
+  loadNav();
+})();
+</script>
+
+</body>
+</html>
