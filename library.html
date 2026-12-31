@@ -19,6 +19,19 @@
 <header><h1>图片库</h1><p>新建自己的图片库 · 上传图片 · 设置密码 · 分享链接，别人输入密码即可查看与下载</p></header>
 
 <section class="panel">
+  <div class="name">手机号登录</div>
+  <div class="row" style="margin-top:10px">
+    <input type="text" id="accPhone" placeholder="手机号（11 位）" maxlength="11">
+    <input type="password" id="accPwd" placeholder="密码（至少 6 位）" maxlength="64">
+    <button class="primary" id="btnLogin">登录</button>
+    <button id="btnRegister">注册</button>
+  </div>
+  <div class="note" id="accMsg" style="margin-top:8px"></div>
+  <div id="accInfo" style="display:none;margin-top:8px"></div>
+  <div id="myLibs" style="margin-top:8px"></div>
+</section>
+
+<section class="panel">
   <div class="name">新建图片库</div>
   <div class="row" style="margin-top:10px">
     <input type="text" id="newName" placeholder="库名称，例如：旅行照片" maxlength="40">
@@ -54,7 +67,7 @@
 
 <section class="panel">
   <div class="note">
-    使用方式：新建库 → 得到分享链接和库 ID → 把链接和密码发给别人；对方打开链接、输入密码，就能看到库里的图片并下载或继续上传。<br>
+    使用方式：先用<b>手机号 + 密码</b>注册/登录 → 新建库（需要登录）→ 得到分享链接和库 ID → 把链接和库密码发给别人；对方打开链接、输入库密码，就能看到库里的图片并下载或继续上传（看别人的库不需要登录）。<br>
     图片保存在腾讯云 COS 对象存储，接口由云函数 SCF 提供（当前 API：<code>1590169698-epcbwcsq5a.ap-chengdu.tencentscf.com</code>）；本页面可以直接部署在 GitHub Pages 等静态空间。
   </div>
 </section>
@@ -83,7 +96,7 @@
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var state = { id: null, token: null, name: '', pwd: '' };
+  var state = { id: null, token: null, name: '', pwd: '', accToken: null, phone: '' };
   var API_BASE = 'https://1590169698-epcbwcsq5a.ap-chengdu.tencentscf.com';
 
   function api(path, opts){
@@ -134,6 +147,57 @@
     return String(s).replace(/[&<>"']/g, function(c){
       return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
     });
+  }
+
+  function setAccount(token, phone){
+    state.accToken = token || null;
+    state.phone = phone || '';
+    try {
+      if (token) localStorage.setItem('mc_acc_token', token);
+      else localStorage.removeItem('mc_acc_token');
+    } catch (e) {}
+    renderAccount();
+  }
+  function renderAccount(){
+    var info = $('accInfo');
+    if (!state.accToken) { info.style.display = 'none'; info.innerHTML = ''; $('myLibs').innerHTML = ''; return; }
+    info.style.display = '';
+    info.innerHTML = '已登录：<b>' + esc(state.phone || '') + '</b> · <a href="#" id="lnkLogout">退出登录</a>';
+    $('lnkLogout').addEventListener('click', function(e){ e.preventDefault(); setAccount(null, ''); });
+    api('/api/account/me?token=' + encodeURIComponent(state.accToken)).then(function(j){
+      state.phone = j.phone || state.phone;
+      var libs = j.libraries || [];
+      var html = '<div class="note">我的图片库（' + libs.length + '）</div>';
+      if (!libs.length) html += '<div class="note">还没有，用下面“创建图片库”建一个吧。</div>';
+      libs.forEach(function(l){
+        html += '<div class="note" style="margin-top:6px">📁 <b>' + esc(l.name) + '</b> · 库 ID ' + esc(l.id) + ' · ' + (l.count || 0) + ' 张'
+          + ' <a href="' + esc(shareUrl(l.id)) + '" target="_blank">分享链接</a>'
+          + ' <a href="#" data-open="' + esc(l.id) + '">打开</a></div>';
+      });
+      $('myLibs').innerHTML = html;
+      Array.prototype.forEach.call($('myLibs').querySelectorAll('[data-open]'), function(a){
+        a.addEventListener('click', function(e){
+          e.preventDefault();
+          $('openId').value = a.getAttribute('data-open');
+          $('openPwd').focus();
+        });
+      });
+    }).catch(function(e){
+      show('accMsg', '账号信息读取失败：' + e.message, 'err');
+      if (/未登录|过期/.test(e.message)) setAccount(null, '');
+    });
+  }
+  function doAuth(path, okText){
+    var phone = ($('accPhone').value || '').trim();
+    var pwd = $('accPwd').value || '';
+    if (!/^1[3-9]\d{9}$/.test(phone)) { show('accMsg', '请输入正确的 11 位手机号', 'err'); return; }
+    if (pwd.length < 6) { show('accMsg', '密码至少 6 位', 'err'); return; }
+    show('accMsg', '处理中…', 'busy');
+    post(path, {phone: phone, password: pwd}).then(function(j){
+      setAccount(j.token, j.phone);
+      show('accMsg', okText + '：' + (j.phone || phone), 'ok');
+      $('accPwd').value = '';
+    }).catch(function(e){ show('accMsg', e.message, 'err'); });
   }
 
   function openLib(id, pwd){
@@ -200,14 +264,16 @@
   $('btnCreate').addEventListener('click', function(){
     var name = ($('newName').value || '').trim();
     var pwd = $('newPwd').value || '';
+    if (!state.accToken) { show('createMsg', '请先在上方用手机号登录，再创建图片库', 'err'); return; }
     if (!name) { show('createMsg', '请填写库名称', 'err'); return; }
     if (pwd.length < 4) { show('createMsg', '密码至少 4 位', 'err'); return; }
     show('createMsg', '正在创建…', 'busy');
-    post('/api/gallery', {name: name, password: pwd}).then(function(j){
+    post('/api/gallery', {name: name, password: pwd, accountToken: state.accToken}).then(function(j){
       $('createOut').innerHTML = '库 ID：<b>' + esc(j.id) + '</b>　分享链接：<a href="' + esc(shareUrl(j.id)) + '">' + esc(shareUrl(j.id)) + '</a>　密码：<b>' + esc(pwd) + '</b>';
       show('createMsg', '创建成功，已自动打开', 'ok');
       $('openId').value = j.id;
       $('openPwd').value = pwd;
+      renderAccount();
       return openLib(j.id, pwd);
     }).catch(function(e){
       show('createMsg', '创建失败：' + e.message, 'err');
@@ -260,7 +326,13 @@
   (function(){
     var m = location.search.match(/[?&]lib=([A-Za-z0-9_\-]+)/);
     if (m) { $('openId').value = m[1]; $('openPwd').focus(); }
+    try {
+      var t = localStorage.getItem('mc_acc_token');
+      if (t) { state.accToken = t; renderAccount(); }
+    } catch (e) {}
   })();
+  $('btnLogin').addEventListener('click', function(){ doAuth('/api/account/login', '登录成功'); });
+  $('btnRegister').addEventListener('click', function(){ doAuth('/api/account/register', '注册成功'); });
 })();
 </script>
 
