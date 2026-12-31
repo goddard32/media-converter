@@ -279,21 +279,44 @@
       var little = bo === 0x4949;
       if (bo !== 0x4949 && bo !== 0x4D4D) return {};
       if (dv.getUint16(base + 2, little) !== 42) return {};
-      var ifd = base + dv.getUint32(base + 4, little);
-      var cnt = dv.getUint16(ifd, little);
-      var make = '', model = '';
-      for (var i = 0; i < cnt; i++) {
-        var e = ifd + 2 + i * 12;
-        var tag = dv.getUint16(e, little), type = dv.getUint16(e + 2, little), count = dv.getUint32(e + 4, little);
-        if ((tag === 0x010F || tag === 0x0110) && type === 2) {
-          var size = count > 4 ? 0 : 0;
-          var vo = count <= 4 ? e + 8 : (base + dv.getUint32(e + 8, little));
-          var str = '';
-          for (var j = 0; j < count; j++) { var c = dv.getUint8(vo + j); if (!c) break; str += String.fromCharCode(c); }
-          if (tag === 0x010F) make = str.trim(); else model = str.trim();
+      function typeSize(t){ return ({1:1,2:1,3:2,4:4,5:8,7:1,9:4,10:8})[t] || 0; }
+      function readVal(type, count, e){
+        var size = typeSize(type) * count;
+        if (!size) return null;
+        var vo = size <= 4 ? e + 8 : (base + dv.getUint32(e + 8, little));
+        if (type === 2) {
+          var s = '';
+          for (var i = 0; i < count; i++) { var c = dv.getUint8(vo + i); if (!c) break; s += String.fromCharCode(c); }
+          return s.trim();
         }
+        if (type === 3) return dv.getUint16(vo, little);
+        if (type === 4) return dv.getUint32(vo, little);
+        if (type === 5) { var num = dv.getUint32(vo, little), den = dv.getUint32(vo + 4, little); return den ? num / den : 0; }
+        if (type === 10) { var sn = dv.getInt32(vo, little), sd = dv.getInt32(vo + 4, little); return sd ? sn / sd : 0; }
+        return null;
       }
-      return {make: make, model: model};
+      function readIfd(pos){
+        var tags = {};
+        if (pos <= 0 || pos + 2 > dv.byteLength) return tags;
+        var cnt = dv.getUint16(pos, little);
+        if (cnt > 512) return tags;
+        for (var i = 0; i < cnt; i++) {
+          var e = pos + 2 + i * 12;
+          if (e + 12 > dv.byteLength) break;
+          var tag = dv.getUint16(e, little), type = dv.getUint16(e + 2, little), count = dv.getUint32(e + 4, little);
+          try { tags[tag] = readVal(type, count, e); } catch (err) {}
+        }
+        return tags;
+      }
+      var t0 = readIfd(base + dv.getUint32(base + 4, little));
+      var exifOff = t0[0x8769];
+      var ex = (typeof exifOff === 'number' && exifOff > 0) ? readIfd(base + exifOff) : {};
+      return {
+        make: t0[0x010F] || '', model: t0[0x0110] || '',
+        focal: Number(ex[0x920A]) || 0, aperture: Number(ex[0x829D]) || 0,
+        exposure: Number(ex[0x829A]) || 0, iso: Number(ex[0x8827]) || 0,
+        lens: ex[0xA434] || ''
+      };
     } catch (e) { return {}; }
   }
   function readCamera(file){
@@ -352,7 +375,9 @@
               if (!r.ok) throw new Error('上传到对象存储失败 ' + r.status);
               return post('/api/gallery/' + encodeURIComponent(state.id) + '/register?token=' + encodeURIComponent(state.token),
                 {imgId: sign.imgId, key: sign.key, name: file.name, type: file.type || 'image/jpeg', size: file.size,
-                 make: cam.make || '', model: cam.model || ''});
+                 make: cam.make || '', model: cam.model || '',
+                 focal: cam.focal || 0, aperture: cam.aperture || 0,
+                 exposure: cam.exposure || 0, iso: cam.iso || 0, lens: cam.lens || ''});
             });
         });
     });
