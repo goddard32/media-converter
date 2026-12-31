@@ -227,6 +227,7 @@
           + '<div class="im"><img loading="lazy" src="' + esc(url) + '" alt=""></div>'
           + '<div class="ft"><div class="nm" title="' + esc(img.name) + '">' + esc(img.name) + '</div>'
           + '<div>' + fmtSize(img.size || 0) + '</div>'
+          + (img.model ? '<div>📷 ' + esc(img.model) + '</div>' : '')
           + '<div class="ops">'
           + '<a class="dl" href="' + esc(url + '&download=1') + '" download="' + esc(img.name) + '">下载</a>'
           + '<button type="button" data-del="' + esc(img.id) + '">删除</button>'
@@ -246,6 +247,58 @@
     }).catch(function(e){
       show('libStatus', '读取失败：' + e.message, 'err');
     });
+  }
+
+  function exifCamera(buf){
+    try {
+      var dv = new DataView(buf);
+      if (dv.getUint16(0) !== 0xFFD8) return {};
+      var off = 2, n = dv.byteLength;
+      while (off + 4 <= n) {
+        if (dv.getUint8(off) !== 0xFF) { off++; continue; }
+        var marker = dv.getUint8(off + 1);
+        if (marker === 0xFF) { off++; continue; }
+        if (marker === 0xD8 || (marker >= 0xD0 && marker <= 0xD7) || marker === 0x01) { off += 2; continue; }
+        if (marker === 0xDA) break;
+        var len = dv.getUint16(off + 2);
+        if (marker === 0xE1) {
+          var st = off + 4;
+          if (st + 6 <= n && dv.getUint8(st) === 0x45 && dv.getUint8(st + 1) === 0x78 &&
+              dv.getUint8(st + 2) === 0x69 && dv.getUint8(st + 3) === 0x66) {
+            return parseTiffCamera(dv, st + 6);
+          }
+        }
+        off += 2 + len;
+      }
+    } catch (e) {}
+    return {};
+  }
+  function parseTiffCamera(dv, base){
+    try {
+      var bo = dv.getUint16(base);
+      var little = bo === 0x4949;
+      if (bo !== 0x4949 && bo !== 0x4D4D) return {};
+      if (dv.getUint16(base + 2, little) !== 42) return {};
+      var ifd = base + dv.getUint32(base + 4, little);
+      var cnt = dv.getUint16(ifd, little);
+      var make = '', model = '';
+      for (var i = 0; i < cnt; i++) {
+        var e = ifd + 2 + i * 12;
+        var tag = dv.getUint16(e, little), type = dv.getUint16(e + 2, little), count = dv.getUint32(e + 4, little);
+        if ((tag === 0x010F || tag === 0x0110) && type === 2) {
+          var size = count > 4 ? 0 : 0;
+          var vo = count <= 4 ? e + 8 : (base + dv.getUint32(e + 8, little));
+          var str = '';
+          for (var j = 0; j < count; j++) { var c = dv.getUint8(vo + j); if (!c) break; str += String.fromCharCode(c); }
+          if (tag === 0x010F) make = str.trim(); else model = str.trim();
+        }
+      }
+      return {make: make, model: model};
+    } catch (e) { return {}; }
+  }
+  function readCamera(file){
+    return file.arrayBuffer().then(function(buf){ return exifCamera(buf); })
+      .catch(function(){ return {}; });
   }
 
   function readFileBase64(file){
@@ -290,16 +343,19 @@
   $('btnRefresh').addEventListener('click', function(){ refresh(); });
 
   function uploadOne(file){
-    return post('/api/gallery/' + encodeURIComponent(state.id) + '/sign?token=' + encodeURIComponent(state.token),
-        {name: file.name, type: file.type || 'image/jpeg'})
-      .then(function(sign){
-        return fetch(sign.url, {method: 'PUT', headers: {'Content-Type': 'application/octet-stream'}, body: file})
-          .then(function(r){
-            if (!r.ok) throw new Error('上传到对象存储失败 ' + r.status);
-            return post('/api/gallery/' + encodeURIComponent(state.id) + '/register?token=' + encodeURIComponent(state.token),
-              {imgId: sign.imgId, key: sign.key, name: file.name, type: file.type || 'image/jpeg', size: file.size});
-          });
-      });
+    return readCamera(file).then(function(cam){
+      return post('/api/gallery/' + encodeURIComponent(state.id) + '/sign?token=' + encodeURIComponent(state.token),
+          {name: file.name, type: file.type || 'image/jpeg'})
+        .then(function(sign){
+          return fetch(sign.url, {method: 'PUT', headers: {'Content-Type': 'application/octet-stream'}, body: file})
+            .then(function(r){
+              if (!r.ok) throw new Error('上传到对象存储失败 ' + r.status);
+              return post('/api/gallery/' + encodeURIComponent(state.id) + '/register?token=' + encodeURIComponent(state.token),
+                {imgId: sign.imgId, key: sign.key, name: file.name, type: file.type || 'image/jpeg', size: file.size,
+                 make: cam.make || '', model: cam.model || ''});
+            });
+        });
+    });
   }
 
   $('btnUpload').addEventListener('click', function(){
