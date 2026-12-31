@@ -40,7 +40,7 @@
   <h2>开源</h2>
   <p>仓库地址：<a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">github.com/goddard32/media-converter</a>，MIT 许可。欢迎提 issue / PR。</p>
   <h2>图片库怎么部署</h2>
-  <p>把本目录放到一台能运行 Node.js 的机器上，执行 <code>node server.js</code>（默认 8080 端口，可用环境变量 <code>PORT</code> 修改），浏览器打开 <code>http://机器地址:8080/library.html</code> 即可。托管在 GitHub Pages 这类纯静态空间时，图库页会提示需要后端服务。</p>
+  <p>图片库后端已部署为腾讯云云函数 SCF（<code>media-converter-api</code>，函数 URL：<code>https://1590169698-epcbwcsq5a.ap-chengdu.tencentscf.com</code>），图片和元数据保存在 COS 桶 <code>pictrea-1590169698</code>（ap-chengdu）；前端页面放在 GitHub Pages 即可直接使用。源码另附 <code>server.js</code> 与 <code>scf/index.js</code>，也可以自建服务器或改部署到其他云。</p>
 </section>
 </main>
 <footer>media-converter · 全部本地处理 · <a href="library.html">图片库</a> · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · <a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></footer>
