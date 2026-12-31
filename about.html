@@ -14,7 +14,7 @@
   <circle cx="16" cy="17" r="6" fill="#fff"/>
   <circle cx="16" cy="17" r="2.8" fill="#0052d9"/>
   <circle cx="25.5" cy="11" r="1.4" fill="#fff" opacity=".85"/>
-</svg><span>媒体转换</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item"><a href="index.html">首页</a></div><div class="nav-item"><a href="library.html">图库</a></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item active" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub 仓库</a></div></div></nav><div class="nav-right"><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></div></div></div>
+</svg><span>媒体转换</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item"><a href="index.html">首页</a></div><div class="nav-item"><a href="library.html">图库</a></div><div class="nav-item"><a href="forum.html">论坛</a></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item active" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub 仓库</a></div></div></nav><div class="nav-right"><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></div></div></div>
 <main>
 <section class="panel doc">
   <h2>这是什么</h2>
@@ -25,7 +25,8 @@
     <li>读取相机 EXIF：品牌型号、时间、快门、光圈、ISO、焦距、闪光灯、白平衡、尺寸、方向、GPS；</li>
     <li>相机品牌水印边框：LEICA / Canon / Nikon / SONY / FUJIFILM / HASSELBLAD / iPhone 等，可自动识别也可手动选；</li>
     <li>图片导出 PNG / JPEG / WebP / BMP；视频导出 WebM / MP4（浏览器支持而定）；</li>
-    <li>图片库：新建自己的图片库、上传图片、设置密码、分享链接，别人输入密码即可查看/下载（需要后端服务）。</li>
+    <li>图片库：手机号注册/登录后，每个用户有自己独立的图库；可新建图片库、上传图片、设置密码、分享链接；</li>
+    <li>论坛：登录后可把自己的图片发布到论坛展示，公开可看，无好友功能。</li>
   </ul>
   <h2>隐私</h2>
   <p>转换功能是静态网页：文件只在你自己的浏览器里读取、处理，不会上传到任何服务器。图片库功能由你自己部署的 Node 服务（server.js）保存图片，数据只存在那台服务器上。</p>
@@ -43,7 +44,7 @@
   <p>图片库后端已部署为腾讯云云函数 SCF（<code>media-converter-api</code>，函数 URL：<code>https://1590169698-epcbwcsq5a.ap-chengdu.tencentscf.com</code>），图片和元数据保存在 COS 桶 <code>pictrea-1590169698</code>（ap-chengdu）；前端页面放在 GitHub Pages 即可直接使用。源码另附 <code>server.js</code> 与 <code>scf/index.js</code>，也可以自建服务器或改部署到其他云。</p>
 </section>
 </main>
-<footer>media-converter · 全部本地处理 · <a href="library.html">图片库</a> · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · <a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></footer>
+<footer>media-converter · 全部本地处理 · <a href="library.html">图片库</a> · <a href="forum.html">论坛</a> · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · <a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></footer>
 <script>
 /* 顶部导航下拉菜单（点击展开/收起，点击外围关闭） */
 (function(){
