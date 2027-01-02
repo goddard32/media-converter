@@ -200,21 +200,56 @@
 
   // ---------------- 相机品牌水印边框 ----------------
   var BRANDS = {
-    leica:      { name: 'LEICA',      color: '#e20613', dot: '#e20613', font: 'Georgia, "Times New Roman", serif', spacing: 4 },
-    canon:      { name: 'Canon',      color: '#c8102e', dot: null,      font: 'Arial, "Helvetica Neue", sans-serif', spacing: 0 },
-    nikon:      { name: 'Nikon',      color: '#111111', dot: '#ffd400', font: 'Arial, "Helvetica Neue", sans-serif', spacing: 1 },
-    sony:       { name: 'SONY',       color: '#000000', dot: null,      font: 'Arial, "Helvetica Neue", sans-serif', spacing: 2 },
-    fujifilm:   { name: 'FUJIFILM',   color: '#0b8f8f', dot: null,      font: 'Arial, "Helvetica Neue", sans-serif', spacing: 1 },
-    hasselblad: { name: 'HASSELBLAD', color: '#111111', dot: null,      font: 'Georgia, "Times New Roman", serif', spacing: 4 },
-    apple:      { name: 'iPhone',     color: '#4a4a4a', dot: null,      font: 'Arial, "Helvetica Neue", sans-serif', spacing: 0 },
-    pentax:     { name: 'PENTAX',     color: '#111111', dot: '#c8102e', font: 'Arial, "Helvetica Neue", sans-serif', spacing: 1 },
-    panasonic:  { name: 'LUMIX',      color: '#111111', dot: '#c8102e', font: 'Arial, "Helvetica Neue", sans-serif', spacing: 1 },
-    olympus:    { name: 'OLYMPUS',    color: '#111111', dot: null,      font: 'Arial, "Helvetica Neue", sans-serif', spacing: 1 },
-    xiaomi:     { name: 'Xiaomi',     color: '#ff6900', dot: null,      font: 'Arial, "Helvetica Neue", sans-serif', spacing: 0 },
-    huawei:     { name: 'HUAWEI',     color: '#111111', dot: '#c8102e', font: 'Arial, "Helvetica Neue", sans-serif', spacing: 1 },
-    samsung:    { name: 'SAMSUNG',    color: '#1428a0', dot: null,      font: 'Arial, "Helvetica Neue", sans-serif', spacing: 1 },
-    other:      { name: 'CAMERA',     color: '#333333', dot: null,      font: 'Arial, "Helvetica Neue", sans-serif', spacing: 1 }
+    leica:      { name: 'LEICA',      color: '#e20613', dot: '#e20613', font: 'Georgia, "Times New Roman", serif', spacing: 4, short: 'L' },
+    canon:      { name: 'Canon',      color: '#c8102e', dot: null,      font: 'Arial, "Helvetica Neue", sans-serif', spacing: 0, short: 'C' },
+    nikon:      { name: 'Nikon',      color: '#111111', dot: '#ffd400', font: 'Arial, "Helvetica Neue", sans-serif', spacing: 1, short: 'N' },
+    sony:       { name: 'SONY',       color: '#000000', dot: null,      font: 'Arial, "Helvetica Neue", sans-serif', spacing: 2, short: 'S' },
+    fujifilm:   { name: 'FUJIFILM',   color: '#0b8f8f', dot: null,      font: 'Arial, "Helvetica Neue", sans-serif', spacing: 1, short: 'F' },
+    hasselblad: { name: 'HASSELBLAD', color: '#111111', dot: null,      font: 'Georgia, "Times New Roman", serif', spacing: 4, short: 'H' },
+    apple:      { name: 'iPhone',     color: '#4a4a4a', dot: null,      font: 'Arial, "Helvetica Neue", sans-serif', spacing: 0, short: 'i' },
+    pentax:     { name: 'PENTAX',     color: '#111111', dot: '#c8102e', font: 'Arial, "Helvetica Neue", sans-serif', spacing: 1, short: 'P' },
+    panasonic:  { name: 'LUMIX',      color: '#111111', dot: '#c8102e', font: 'Arial, "Helvetica Neue", sans-serif', spacing: 1, short: 'L' },
+    olympus:    { name: 'OLYMPUS',    color: '#111111', dot: null,      font: 'Arial, "Helvetica Neue", sans-serif', spacing: 1, short: 'O' },
+    xiaomi:     { name: 'Xiaomi',     color: '#ff6900', dot: null,      font: 'Arial, "Helvetica Neue", sans-serif', spacing: 0, short: 'X' },
+    huawei:     { name: 'HUAWEI',     color: '#111111', dot: '#c8102e', font: 'Arial, "Helvetica Neue", sans-serif', spacing: 1, short: 'H' },
+    samsung:    { name: 'SAMSUNG',    color: '#1428a0', dot: null,      font: 'Arial, "Helvetica Neue", sans-serif', spacing: 1, short: 'S' },
+    other:      { name: 'CAMERA',     color: '#333333', dot: null,      font: 'Arial, "Helvetica Neue", sans-serif', spacing: 1, short: 'C' }
   };
+
+  function showToast(text){
+    var d = document.createElement('div');
+    d.textContent = text;
+    d.style.cssText = 'position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:9999;opacity:.95;box-shadow:0 4px 14px rgba(0,0,0,.25)';
+    document.body.appendChild(d);
+    setTimeout(function(){ if (d.parentNode) d.parentNode.removeChild(d); }, 1800);
+  }
+  function renderTemplateMarket(){
+    var host = document.getElementById('tmRows');
+    if (!host) return;
+    var keys = ['leica','canon','nikon','sony','fujifilm','hasselblad','apple','pentax','panasonic','olympus','xiaomi','huawei','samsung','other'];
+    var html = '';
+    keys.forEach(function(k){
+      var b = BRANDS[k];
+      if (!b) return;
+      html += '<div class="tm-row">'
+        + '<div class="tm-brand"><span class="tm-logo" style="background:' + b.color + '">' + (b.short || 'C') + '</span><span>' + b.name + '</span></div>'
+        + '<div class="tm-card">'
+        +   '<div class="tm-thumb"><div class="tm-thumb-img"></div>'
+        +   '<div class="tm-thumb-info"><span style="color:' + b.color + ';font-weight:700">' + b.name + '</span><span>28mm f/2.8 1/250s ISO100</span></div></div>'
+        +   '<button type="button" data-tm="' + k + '">使用此模板</button>'
+        + '</div></div>';
+    });
+    host.innerHTML = html;
+    Array.prototype.forEach.call(host.querySelectorAll('[data-tm]'), function(btn){
+      btn.addEventListener('click', function(){
+        var key = btn.getAttribute('data-tm');
+        var sel = document.getElementById('borderFmt');
+        if (sel) { sel.value = key; sel.dispatchEvent(new Event('change')); }
+        try { window.scrollTo({top: 0, behavior: 'smooth'}); } catch (e) { window.scrollTo(0, 0); }
+        showToast('已选用边框模板：' + BRANDS[key].name);
+      });
+    });
+  }
 
   function detectBrand(make, model){
     var s = ((make || '') + ' ' + (model || '')).toUpperCase();
@@ -276,16 +311,27 @@
     ctx.font = 'bold ' + brandSize + 'px ' + b.font;
     var brandText = b.name;
     var textW = ctx.measureText(brandText).width;
-    if (b.dot) {
-      var dotR = Math.max(3, Math.round(brandSize * 0.26));
-      var dotX = leftX + dotR;
-      var dotY = barTop + barH * 0.52;
-      ctx.beginPath();
-      ctx.arc(dotX, dotY, dotR, 0, Math.PI * 2);
-      ctx.fillStyle = b.dot;
-      ctx.fill();
-      leftX = dotX + dotR + Math.round(brandSize * 0.28);
-    }
+    // 品牌 LOGO 徽标：品牌色圆角方块 + 品牌首字母
+    var badge = Math.round(brandSize * 0.95);
+    var bx = leftX, by = barTop + barH * 0.52 - badge / 2;
+    var br = Math.round(badge * 0.24);
+    ctx.fillStyle = b.color;
+    ctx.beginPath();
+    ctx.moveTo(bx + br, by);
+    ctx.arcTo(bx + badge, by, bx + badge, by + badge, br);
+    ctx.arcTo(bx + badge, by + badge, bx, by + badge, br);
+    ctx.arcTo(bx, by + badge, bx, by, br);
+    ctx.arcTo(bx, by, bx + badge, by, br);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold ' + Math.round(badge * 0.62) + 'px ' + b.font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(b.short || 'C', bx + badge / 2, by + badge / 2 + 1);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    leftX = bx + badge + Math.round(brandSize * 0.3);
     if ('letterSpacing' in ctx) { try { ctx.letterSpacing = (b.spacing || 0) + 'px'; } catch (e) {} }
     ctx.fillStyle = b.color;
     ctx.fillText(brandText, leftX, barTop + barH * 0.62);
@@ -796,4 +842,5 @@
   });
 
   render();
+  renderTemplateMarket();
 })();
