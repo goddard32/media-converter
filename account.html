@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的账户 · Echo回响</title>
+<meta name="description" content="Echo回响 我的账户：头像、昵称、修改密码。">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Echo回响"><span>Echo回响</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item"><a href="index.html">首页</a></div><div class="nav-item"><a href="library.html">图库</a></div><div class="nav-item"><a href="forum.html">论坛</a></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a></div></div></nav></div></div>
+<main>
+<header><h1>我的账户</h1><p>头像 · 昵称 · 修改密码</p></header>
+<section class="panel" id="accPanel">
+  <div id="accLoginNote" class="note" style="display:none">尚未登录：请先到 <a href="me.html">「我的」</a> 页面登录手机号。</div>
+  <div id="accBody">
+    <div class="row">
+      <img id="avatarImg" alt="头像" style="width:72px;height:72px;border-radius:50%;object-fit:cover;background:#eef2f8;border:1px solid var(--line)">
+      <input type="file" id="avatarFile" accept="image/*">
+      <button type="button" class="primary" id="btnAvatar">上传头像</button>
+      <span class="status" id="avatarMsg"></span>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <span class="note">昵称</span>
+      <input type="text" id="nick" placeholder="昵称（最多 20 字）" maxlength="20" style="min-width:220px">
+      <button type="button" id="btnNick">保存昵称</button>
+      <span class="status" id="nickMsg"></span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="note">手机号</span><span class="name" id="phoneVal"></span>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="pwdPanel">
+  <div class="name">修改密码</div>
+  <div class="row" style="margin-top:10px">
+    <input type="password" id="oldPwd" placeholder="旧密码" maxlength="64">
+    <input type="password" id="newPwd" placeholder="新密码（至少 6 位）" maxlength="64">
+    <input type="password" id="newPwd2" placeholder="确认新密码" maxlength="64">
+    <button type="button" class="primary" id="btnPwd">保存新密码</button>
+    <span class="status" id="pwdMsg"></span>
+  </div>
+  <div class="note" style="margin-top:8px">修改前需验证旧密码；修改成功后其他设备需要重新登录。</div>
+</section>
+</main>
+<nav class="mt-nav"><a href="index.html"><span class="ico">🏠</span>首页</a><a href="library.html"><span class="ico">🖼️</span>图库</a><a href="forum.html"><span class="ico">🔥</span>论坛</a><a href="guide.html"><span class="ico">📖</span>指南</a><a href="me.html" class="on"><span class="ico">👤</span>我的</a></nav>
+<footer>Echo回响 · 全部本地处理 · <a href="library.html">图片库</a> · <a href="forum.html">论坛</a> · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · </footer>
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script>
+/* 顶部导航下拉菜单（点击展开/收起，点击外围关闭） */
+(function(){
+  var items = document.querySelectorAll('.topbar .nav-item');
+  items.forEach(function(it){
+    var btn = it.querySelector(':scope > button');
+    if (!btn) return;
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = it.classList.contains('open');
+      items.forEach(function(o){ o.classList.remove('open'); });
+      if (!open) it.classList.add('open');
+    });
+  });
+  document.addEventListener('click', function(){
+    items.forEach(function(o){ o.classList.remove('open'); });
+  });
+})();
+</script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var API_BASE = 'https://1590169698-epcbwcsq5a.ap-chengdu.tencentscf.com';
+  var state = { token: null };
+  function api(path, opts){
+    return fetch(API_BASE + path, Object.assign({cache: 'no-store'}, opts || {})).then(function(r){
+      return r.text().then(function(t){
+        var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) { if (j && j.error) throw new Error(j.error); throw new Error('HTTP ' + r.status); }
+        return j;
+      });
+    });
+  }
+  function post(path, body){ return api(path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body || {})}); }
+  function msg(el, text, kind){ var e = $(el); e.textContent = text || ''; e.className = 'status' + (kind ? ' ' + kind : ''); }
+  function setAvatar(url){
+    var img = $('avatarImg');
+    if (url) img.src = API_BASE + url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+    else img.removeAttribute('src');
+  }
+  function load(){
+    try { state.token = localStorage.getItem('mc_acc_token'); } catch (e) {}
+    if (!state.token) { $('accLoginNote').style.display = ''; $('accBody').style.display = 'none'; $('pwdPanel').style.display = 'none'; return; }
+    api('/api/account/me?token=' + encodeURIComponent(state.token)).then(function(j){
+      $('accLoginNote').style.display = 'none';
+      $('accBody').style.display = '';
+      $('pwdPanel').style.display = '';
+      $('nick').value = j.nickname || '';
+      $('phoneVal').textContent = j.phone || '';
+      setAvatar(j.avatarUrl || '');
+    }).catch(function(e){
+      $('accLoginNote').style.display = ''; $('accLoginNote').textContent = '账号信息读取失败：' + e.message;
+      $('accBody').style.display = 'none'; $('pwdPanel').style.display = 'none';
+    });
+  }
+  $('btnAvatar').addEventListener('click', function(){
+    if (!state.token) return;
+    var f = $('avatarFile').files && $('avatarFile').files[0];
+    if (!f) { msg('avatarMsg', '请先选择图片', 'err'); return; }
+    var ctype = f.type || 'image/jpeg';
+    msg('avatarMsg', '上传中…', 'busy');
+    post('/api/account/avatar/sign?token=' + encodeURIComponent(state.token), {name: f.name, type: ctype})
+      .then(function(s){
+        return fetch(s.url, {method:'PUT', headers:{'Content-Type': s.contentType || ctype}, body: f}).then(function(r){
+          if (!r.ok) throw new Error('上传失败 ' + r.status);
+          return post('/api/account/profile?token=' + encodeURIComponent(state.token), {avatarKey: s.key});
+        });
+      })
+      .then(function(){
+        msg('avatarMsg', '头像已更新', 'ok');
+        return api('/api/account/me?token=' + encodeURIComponent(state.token));
+      })
+      .then(function(j){ setAvatar(j.avatarUrl || ''); })
+      .catch(function(e){ msg('avatarMsg', e.message, 'err'); });
+  });
+  $('btnNick').addEventListener('click', function(){
+    if (!state.token) return;
+    var v = ($('nick').value || '').trim();
+    if (v.length > 20) { msg('nickMsg', '昵称最多 20 字', 'err'); return; }
+    post('/api/account/profile?token=' + encodeURIComponent(state.token), {nickname: v})
+      .then(function(){ msg('nickMsg', '已保存', 'ok'); })
+      .catch(function(e){ msg('nickMsg', e.message, 'err'); });
+  });
+  $('btnPwd').addEventListener('click', function(){
+    if (!state.token) return;
+    var o = $('oldPwd').value || '', n = $('newPwd').value || '', n2 = $('newPwd2').value || '';
+    if (!o) { msg('pwdMsg', '请输入旧密码', 'err'); return; }
+    if (n.length < 6) { msg('pwdMsg', '新密码至少 6 位', 'err'); return; }
+    if (n !== n2) { msg('pwdMsg', '两次输入的新密码不一致', 'err'); return; }
+    msg('pwdMsg', '保存中…', 'busy');
+    post('/api/account/password?token=' + encodeURIComponent(state.token), {oldPassword: o, newPassword: n})
+      .then(function(){
+        $('oldPwd').value = ''; $('newPwd').value = ''; $('newPwd2').value = '';
+        msg('pwdMsg', '密码已修改，请用新密码重新登录', 'ok');
+      })
+      .catch(function(e){ msg('pwdMsg', e.message, 'err'); });
+  });
+  load();
+})();
+</script>
+</body>
+</html>
