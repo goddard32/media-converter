@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>摄影交流 | 反馈 · Echo回响</title>
+<meta name="description" content="Echo回响 反馈：提交建议，管理员查看反馈列表。">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Echo回响"><span>Echo回响</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item"><a href="index.html">首页</a></div><div class="nav-item"><a href="library.html">图库</a></div><div class="nav-item"><a href="forum.html">论坛</a></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a></div></div></nav></div></div>
+<main>
+<header><h1>摄影交流 | 反馈</h1><p>把你的建议、问题或交流内容写给管理员</p></header>
+<section class="panel">
+  <div id="fbNote" class="note"></div>
+  <textarea id="fbText" maxlength="2000" placeholder="请输入反馈内容（最多 2000 字）" style="margin-top:10px"></textarea>
+  <div class="row" style="margin-top:10px">
+    <button type="button" class="primary" id="btnFb">提交反馈</button>
+    <span class="status" id="fbMsg"></span>
+  </div>
+</section>
+
+<section class="panel" id="adminPanel" style="display:none">
+  <div class="name">反馈列表（管理员）</div>
+  <div id="fbList" style="margin-top:10px"></div>
+</section>
+</main>
+<nav class="mt-nav"><a href="index.html"><span class="ico">🏠</span>首页</a><a href="library.html"><span class="ico">🖼️</span>图库</a><a href="forum.html"><span class="ico">🔥</span>论坛</a><a href="guide.html"><span class="ico">📖</span>指南</a><a href="me.html" class="on"><span class="ico">👤</span>我的</a></nav>
+<footer>Echo回响 · 全部本地处理 · <a href="library.html">图片库</a> · <a href="forum.html">论坛</a> · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · </footer>
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script>
+/* 顶部导航下拉菜单（点击展开/收起，点击外围关闭） */
+(function(){
+  var items = document.querySelectorAll('.topbar .nav-item');
+  items.forEach(function(it){
+    var btn = it.querySelector(':scope > button');
+    if (!btn) return;
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = it.classList.contains('open');
+      items.forEach(function(o){ o.classList.remove('open'); });
+      if (!open) it.classList.add('open');
+    });
+  });
+  document.addEventListener('click', function(){
+    items.forEach(function(o){ o.classList.remove('open'); });
+  });
+})();
+</script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var API_BASE = 'https://1590169698-epcbwcsq5a.ap-chengdu.tencentscf.com';
+  var token = null, isAdmin = false;
+  try { token = localStorage.getItem('mc_acc_token'); } catch (e) {}
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function fmtDate(ts){ var d = new Date(ts || 0); function p(n){ return n < 10 ? '0' + n : '' + n; } return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function api(path, opts){
+    return fetch(API_BASE + path, Object.assign({cache:'no-store'}, opts || {})).then(function(r){
+      return r.text().then(function(t){ var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) { if (j && j.error) throw new Error(j.error); throw new Error('HTTP ' + r.status); } return j; });
+    });
+  }
+  function post(path, body){ return api(path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body || {})}); }
+  if (!token) {
+    $('fbNote').innerHTML = '反馈需要先登录：去 <a href="me.html">「我的」</a> 页面登录手机号后再来提交。';
+    $('btnFb').disabled = true;
+  } else {
+    $('fbNote').textContent = '已登录，可以直接提交反馈。';
+    api('/api/account/me?token=' + encodeURIComponent(token)).then(function(me){
+      if (me && me.admin) {
+        isAdmin = true;
+        $('adminPanel').style.display = '';
+        loadFeedback();
+      }
+    }).catch(function(){});
+  }
+  function loadFeedback(){
+    api('/api/feedback/list?token=' + encodeURIComponent(token)).then(function(j){
+      var items = (j && j.items) || [];
+      $('fbList').innerHTML = items.length ? items.map(function(it){
+        return '<div class="card" style="grid-template-columns:1fr"><div><div class="name">' + esc(it.author || '匿名') + ' · ' + fmtDate(it.created) + '</div>'
+          + '<div class="note" style="white-space:pre-wrap;margin-top:4px">' + esc(it.text || '') + '</div></div></div>';
+      }).join('') : '<div class="note">暂无反馈</div>';
+    }).catch(function(e){ $('fbList').innerHTML = '<div class="note">读取失败：' + esc(e.message) + '</div>'; });
+  }
+  $('btnFb').addEventListener('click', function(){
+    if (!token) return;
+    var text = ($('fbText').value || '').trim();
+    if (!text) { $('fbMsg').textContent = '请输入反馈内容'; $('fbMsg').className = 'status err'; return; }
+    $('fbMsg').textContent = '提交中…'; $('fbMsg').className = 'status busy';
+    post('/api/feedback?token=' + encodeURIComponent(token), {text: text}).then(function(){
+      $('fbText').value = '';
+      $('fbMsg').textContent = '已提交，感谢反馈'; $('fbMsg').className = 'status ok';
+      if (isAdmin) loadFeedback();
+    }).catch(function(e){ $('fbMsg').textContent = e.message; $('fbMsg').className = 'status err'; });
+  });
+})();
+</script>
+</body>
+</html>
