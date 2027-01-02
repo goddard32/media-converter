@@ -12,70 +12,22 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 </head>
 <body>
-<div class="topbar"><div class="topbar-inner"><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Echo回响"><span>Echo回响</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item"><a href="index.html">首页</a></div><div class="nav-item"><a href="library.html">图库</a></div><div class="nav-item"><a href="forum.html">论坛</a></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item active" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub 仓库</a></div></div></nav><div class="nav-right"><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></div></div></div>
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Echo回响"><span>Echo回响</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item"><a href="index.html">首页</a></div><div class="nav-item"><a href="library.html">图库</a></div><div class="nav-item"><a href="forum.html">论坛</a></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item active" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a></div></div></nav></div></div>
 <main>
 <section class="panel doc">
   <h2>更新日志</h2>
-  <h2>v2.0</h2>
-  <ul>
-    <li>“我的”页面新增手机号登录 / 注册弹窗（点击横幅或“我的账户”弹出）；</li>
-    <li>图片库页面移除手机号注册 / 登录按钮，改为显示登录状态并引导到“我的”页面登录；</li>
-    <li>创建图片库仍需先登录，未登录时会提示去“我的”页面。</li>
-  </ul>
-  <h2>v1.9</h2>
-  <ul>
-    <li>新增“个人中心”页面（底部导航“我的”）：账号信息、我的图库、发布作品、设置项与重新登录；</li>
-    <li>底部导航“我的”改为个人中心（未登录时引导去图库页登录）。</li>
-  </ul>
-  <h2>v1.8</h2>
-  <ul>
-    <li>论坛改成<b>模板市场</b>样式：最新/最热切换、相机品牌筛选、卡片展示作者/点赞/型号/拍摄参数/标签/日期，底部导航栏；</li>
-    <li>上传图片时读取 EXIF 的焦距、光圈、快门、ISO、镜头并保存；发帖可选择标签（如 风光、人像）；</li>
-    <li>新增点赞（同一浏览器只计一次）、品牌聚合接口 <code>/api/forum/brands</code>、按品牌/最热筛选。</li>
-  </ul>
-  <h2>v1.7</h2>
-  <ul>
-    <li>论坛新增<b>相机型号目录（二级目录）</b>：每个相机型号一个独立页面，按型号筛选帖子；</li>
-    <li>上传图片时读取 EXIF 的相机品牌/型号并保存；发帖时带入，图片卡片和帖子都会显示型号；</li>
-    <li>新增接口 <code>/api/forum/models</code> 与 <code>/api/forum/list?model=</code>。</li>
-  </ul>
-  <h2>v1.6</h2>
-  <ul>
-    <li>新增<b>用户注册 / 手机号登录</b>（手机号 + 密码），每个用户有自己独立的图片库（“我的图片库”）；</li>
-    <li>新增<b>图片论坛</b>：登录后可把自己的图片发布到论坛展示，帖子公开可看，仅展示，不支持加好友/私信；</li>
-    <li>发布图片后如原图从图库删除，帖子里的图片会显示失效。</li>
-  </ul>
-  <h2>v1.4</h2>
-  <ul>
-    <li>图片库后端迁移到腾讯云：云函数 SCF（函数 URL）+ COS 对象存储，无需自建服务器；</li>
-    <li>上传改为签名直传 COS（支持大图）；下载走预签名链接；</li>
-    <li>页面仍是静态文件，可部署在 GitHub Pages。</li>
-  </ul>
-  <h2>v1.3</h2>
-  <ul>
-    <li>整体改为浅色主题，美化界面；</li>
-    <li>新增图片库（library.html）：新建图片库、上传图片、设置密码、分享链接，别人输入密码可查看/下载/上传；</li>
-    <li>新增 Node.js 后端 server.js（无第三方依赖），图片保存在服务器 data/ 目录。</li>
-  </ul>
-  <h2>v1.2</h2>
-  <ul>
-    <li>改成多页面站点：首页（转换器）、使用指南、边框样式、格式支持、关于、更新日志；</li>
-    <li>新增仿腾讯云开发者社区的顶部导航栏（含下拉菜单）；</li>
-    <li>共用 style.css / app.js，页面更轻。</li>
-  </ul>
-  <h2>v1.1</h2>
-  <ul>
-    <li>新增相机品牌水印边框：按 EXIF 自动识别品牌（LEICA、Canon、Nikon、SONY、FUJIFILM、HASSELBLAD、iPhone 等），也可手动选择；</li>
-    <li>边框为白底，底部显示品牌字样、型号、拍摄参数、时间。</li>
-  </ul>
-  <h2>v1.0</h2>
-  <ul>
-    <li>初版：上传图片 / 视频、读取 EXIF、导出指定格式、批量转换与下载。</li>
-  </ul>
+  <div id="clContent"></div>
+  <div id="clEditor" style="display:none;margin-top:14px">
+    <div class="note">管理员编辑：以 <code>## </code> 开头为标题，以 <code>- </code> 开头为条目。</div>
+    <textarea id="clText" style="min-height:200px;margin-top:8px"></textarea>
+    <div class="row" style="margin-top:8px"><button class="primary" id="clSave">保存更新日志</button><span class="status" id="clMsg"></span></div>
+  </div>
 </section>
 </main>
 <nav class="mt-nav"><a href="index.html"><span class="ico">🏠</span>首页</a><a href="library.html"><span class="ico">🖼️</span>图库</a><a href="forum.html"><span class="ico">🔥</span>论坛</a><a href="guide.html"><span class="ico">📖</span>指南</a><a href="me.html"><span class="ico">👤</span>我的</a></nav>
-<footer>Echo回响 · 全部本地处理 · <a href="library.html">图片库</a> · <a href="forum.html">论坛</a> · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · <a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></footer>
+<footer>Echo回响 · 全部本地处理 · <a href="library.html">图片库</a> · <a href="forum.html">论坛</a> · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · </footer>
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
 <script>
 /* 顶部导航下拉菜单（点击展开/收起，点击外围关闭） */
 (function(){
@@ -93,6 +45,52 @@
   document.addEventListener('click', function(){
     items.forEach(function(o){ o.classList.remove('open'); });
   });
+})();
+</script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var API_BASE = 'https://1590169698-epcbwcsq5a.ap-chengdu.tencentscf.com';
+  var DEFAULT = '## v2.2\n- 个人中心支持头像、昵称、修改密码\n- “我的图片库”独立页面\n- 反馈与管理员后台\n- 深色主题、自定义背景、英文界面\n## v2.1\n- 新增个人中心页面（底部导航“我的”）';
+  function api(path, opts){ return fetch(API_BASE + path, Object.assign({cache:'no-store'}, opts||{})).then(function(r){ return r.text().then(function(t){ var j=null; try{ j=t?JSON.parse(t):null; }catch(e){} if(!r.ok){ if(j&&j.error) throw new Error(j.error); throw new Error('HTTP '+r.status); } return j; }); }); }
+  function post(path, body){ return api(path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body||{})}); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function render(txt){
+    var out = '', lines = String(txt||'').split(/\r?\n/);
+    lines.forEach(function(l){
+      l = l.trim();
+      if (!l) return;
+      if (l.indexOf('## ') === 0) out += '<h2>' + esc(l.slice(3)) + '</h2>';
+      else if (l.indexOf('# ') === 0) out += '<h2>' + esc(l.slice(2)) + '</h2>';
+      else if (l.indexOf('- ') === 0) out += '<p>· ' + esc(l.slice(2)) + '</p>';
+      else out += '<p>' + esc(l) + '</p>';
+    });
+    return out;
+  }
+  function load(){
+    api('/api/changelog').then(function(j){
+      var content = (j && j.content) || DEFAULT;
+      $('clContent').innerHTML = render(content);
+      var t = null; try { t = localStorage.getItem('mc_acc_token'); } catch(e){}
+      if (!t) return;
+      api('/api/account/me?token=' + encodeURIComponent(t)).then(function(me){
+        if (me && me.admin) {
+          $('clEditor').style.display = '';
+          $('clText').value = content;
+          $('clSave').onclick = function(){
+            $('clMsg').textContent = '保存中…'; $('clMsg').className = 'status busy';
+            post('/api/admin/changelog?token=' + encodeURIComponent(t), {content: $('clText').value}).then(function(){
+              $('clMsg').textContent = '已保存'; $('clMsg').className = 'status ok';
+              load();
+            }).catch(function(e){ $('clMsg').textContent = e.message; $('clMsg').className = 'status err'; });
+          };
+        }
+      }).catch(function(){});
+    }).catch(function(e){
+      $('clContent').innerHTML = '<p>读取更新日志失败：' + esc(e.message) + '</p>';
+    });
+  }
+  load();
 })();
 </script>
 </body>
