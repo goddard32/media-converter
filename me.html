@@ -66,6 +66,7 @@
     <button class="me-row" type="button" id="btnBgClear" style="display:none"><span class="ic">🧹</span>清除背景<span class="r"></span><span class="arrow">›</span></button>
     <button class="me-row" type="button" id="btnLang"><span class="ic">🌐</span>语言切换<span class="r" id="langVal">简体中文</span><span class="arrow">›</span></button>
     <a class="me-row" href="changelog.html"><span class="ic">ⓘ</span>历史更新<span class="r">V1.9</span><span class="arrow">›</span></a>
+    <a class="me-row" id="adminRow" href="admins.html" style="display:none"><span class="ic">🛠️</span>管理员管理<span class="r"></span><span class="arrow">›</span></a>
     <a class="me-row" href="terms.html"><span class="ic">📄</span>用户协议<span class="r"></span><span class="arrow">›</span></a>
     <a class="me-row" href="privacy.html"><span class="ic">🛡️</span>隐私政策<span class="r"></span><span class="arrow">›</span></a>
     <button class="me-row" type="button" id="btnLogout"><span class="ic">⇥</span>重新登录<span class="r"></span><span class="arrow">›</span></button>
@@ -140,6 +141,7 @@
     state.accToken = t;
     api('/api/account/me?token=' + encodeURIComponent(t)).then(function(j){
       state.phone = j.phone || '';
+      if (j.mainAdmin && $('adminRow')) $('adminRow').style.display = '';
       $('bannerName').textContent = j.nickname || j.phone || '我的账号';
       $('bannerSub').textContent = '已登录 · 手机号账号';
       $('acctPhone').textContent = j.phone || '';
