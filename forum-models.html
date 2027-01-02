@@ -101,7 +101,7 @@
       return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
     });
   }
-  fetch(API_BASE + '/api/forum/models').then(function(r){ return r.json(); }).then(function(j){
+  fetch(API_BASE + '/api/forum/models', {cache: 'no-store'}).then(function(r){ return r.json(); }).then(function(j){
     var ms = (j && j.models) || [];
     $('modelsEmpty').style.display = ms.length ? 'none' : '';
     $('models').innerHTML = ms.map(function(m){
