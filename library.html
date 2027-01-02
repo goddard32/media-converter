@@ -95,7 +95,7 @@
   var API_BASE = 'https://1590169698-epcbwcsq5a.ap-chengdu.tencentscf.com';
 
   function api(path, opts){
-    return fetch(API_BASE + path, opts).then(function(r){
+    return fetch(API_BASE + path, Object.assign({cache: 'no-store'}, opts || {})).then(function(r){
       return r.text().then(function(t){
         var j = null;
         try { j = t ? JSON.parse(t) : null; } catch(e) {}
