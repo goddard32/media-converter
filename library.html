@@ -20,7 +20,7 @@
   <div class="row">
     <span class="name" id="accTitle">未登录</span>
     <span class="note" id="accMsg"></span>
-    <a class="dl" href="me.html">去「我的」登录 / 注册</a>
+    <a class="dl" id="accLoginLink" href="me.html">去「我的」登录 / 注册</a>
   </div>
   <div id="myLibs" style="margin-top:8px"></div>
 </section>
@@ -148,6 +148,7 @@
     if (!state.accToken) {
       $('accTitle').textContent = '未登录';
       $('accMsg').textContent = '登录后才能创建图片库';
+      $('accLoginLink').style.display = '';
       $('myLibs').innerHTML = '';
       return;
     }
@@ -155,6 +156,7 @@
       state.phone = j.phone || state.phone;
       $('accTitle').textContent = '已登录：' + (j.phone || '');
       $('accMsg').textContent = '';
+      $('accLoginLink').style.display = 'none';
       var libs = j.libraries || [];
       var html = '<div class="note">我的图片库（' + libs.length + '）</div>';
       if (!libs.length) html += '<div class="note">还没有，用下面“创建图片库”建一个吧。</div>';
@@ -176,6 +178,8 @@
       if (/未登录|过期/.test(e.message)) {
         state.accToken = null;
         try { localStorage.removeItem('mc_acc_token'); } catch (err) {}
+        $('accTitle').textContent = '未登录';
+        $('accLoginLink').style.display = '';
       }
     });
   }
