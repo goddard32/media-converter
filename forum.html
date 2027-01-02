@@ -228,7 +228,8 @@
       $('feed').innerHTML = posts.map(renderCard).join('');
       bindFeed();
     }).catch(function(e){
-      $('feed').innerHTML = '<div class="mt-note">加载失败：' + esc(e.message) + '</div>';
+      $('feed').innerHTML = '<div class="mt-note">加载失败：' + esc(e.message)
+        + ' <button type="button" class="dl" onclick="location.reload()">重新加载</button></div>';
     });
   }
 
