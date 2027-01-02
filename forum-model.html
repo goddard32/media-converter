@@ -102,7 +102,7 @@
   try { (JSON.parse(localStorage.getItem('mc_likes') || '[]') || []).forEach(function(id){ state.likes[id] = 1; }); } catch (e) {}
 
   function api(path, opts){
-    return fetch(API_BASE + path, opts).then(function(r){
+    return fetch(API_BASE + path, Object.assign({cache: 'no-store'}, opts || {})).then(function(r){
       return r.text().then(function(t){
         var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
         if (!r.ok) { if (j && j.error) throw new Error(j.error); throw new Error('HTTP ' + r.status); }
