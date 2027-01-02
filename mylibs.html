@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的图片库 · Echo回响</title>
+<meta name="description" content="Echo回响 我的图片库：按时间排序的图库列表。">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Echo回响"><span>Echo回响</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item"><a href="index.html">首页</a></div><div class="nav-item"><a href="library.html">图库</a></div><div class="nav-item"><a href="forum.html">论坛</a></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a></div></div></nav></div></div>
+<main>
+<header><h1>我的图片库</h1><p>按创建时间倒序排列 · 图库名称与数量</p></header>
+<section class="panel">
+  <div class="row">
+    <a class="dl" href="library.html">去图片库页</a>
+    <span class="note" id="countNote"></span>
+  </div>
+  <div id="note" class="note" style="margin-top:8px"></div>
+  <div id="libs" class="list" style="margin-top:12px"></div>
+</section>
+</main>
+<nav class="mt-nav"><a href="index.html"><span class="ico">🏠</span>首页</a><a href="library.html"><span class="ico">🖼️</span>图库</a><a href="forum.html"><span class="ico">🔥</span>论坛</a><a href="guide.html"><span class="ico">📖</span>指南</a><a href="me.html" class="on"><span class="ico">👤</span>我的</a></nav>
+<footer>Echo回响 · 全部本地处理 · <a href="library.html">图片库</a> · <a href="forum.html">论坛</a> · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · </footer>
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script>
+/* 顶部导航下拉菜单（点击展开/收起，点击外围关闭） */
+(function(){
+  var items = document.querySelectorAll('.topbar .nav-item');
+  items.forEach(function(it){
+    var btn = it.querySelector(':scope > button');
+    if (!btn) return;
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = it.classList.contains('open');
+      items.forEach(function(o){ o.classList.remove('open'); });
+      if (!open) it.classList.add('open');
+    });
+  });
+  document.addEventListener('click', function(){
+    items.forEach(function(o){ o.classList.remove('open'); });
+  });
+})();
+</script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var API_BASE = 'https://1590169698-epcbwcsq5a.ap-chengdu.tencentscf.com';
+  var token = null;
+  try { token = localStorage.getItem('mc_acc_token'); } catch (e) {}
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function fmtDate(ts){ var d = new Date(ts || 0); function p(n){ return n < 10 ? '0' + n : '' + n; } return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  if (!token) { $('note').innerHTML = '尚未登录：请先到 <a href="me.html">「我的」</a> 页面登录手机号。'; return; }
+  fetch(API_BASE + '/api/account/me?token=' + encodeURIComponent(token), {cache:'no-store'})
+    .then(function(r){ return r.text().then(function(t){ var j = JSON.parse(t); if (!r.ok) throw new Error((j && j.error) || ('HTTP ' + r.status)); return j; }); })
+    .then(function(j){
+      var libs = (j.libraries || []).slice().sort(function(a, b){ return (b.created || 0) - (a.created || 0); });
+      $('countNote').textContent = '已登录：' + (j.nickname || j.phone || '');
+      $('note').textContent = libs.length ? ('共 ' + libs.length + ' 个图库') : '还没有图库，去 <a href="library.html">图片库页</a> 创建。';
+      $('libs').innerHTML = libs.map(function(l){
+        return '<div class="card" style="grid-template-columns:1fr">'
+          + '<div><div class="name">📁 ' + esc(l.name) + '</div>'
+          + '<div class="meta">创建时间：' + fmtDate(l.created) + ' · 库 ID ' + esc(l.id) + ' · ' + (l.count || 0) + ' 张图片</div>'
+          + '<div class="row"><a class="dl" href="library.html?lib=' + encodeURIComponent(l.id) + '">打开图库</a>'
+          + '<a class="dl" href="library.html?lib=' + encodeURIComponent(l.id) + '" target="_blank">复制分享链接</a></div></div>'
+          + '</div>';
+      }).join('');
+    })
+    .catch(function(e){
+      $('note').innerHTML = '读取失败：' + esc(e.message);
+    });
+})();
+</script>
+</body>
+</html>
