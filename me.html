@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>个人中心 · Echo回响</title>
+<meta name="description" content="Echo回响 个人中心：我的账户、我的图库、设置与重新登录。">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Echo回响"><span>Echo回响</span><span class="sep"></span><span class="sub">开发者工具</span></a><nav class="nav"><div class="nav-item"><a href="index.html">首页</a></div><div class="nav-item"><a href="library.html">图库</a></div><div class="nav-item"><a href="forum.html">论坛</a></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">学习 <span class="caret">▾</span></button><div class="sub"><a href="guide.html">使用指南</a><a href="formats.html">格式支持</a><a href="brands.html">边框样式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">活动 <span class="caret">▾</span></button><div class="sub"><a href="changelog.html">更新日志</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">专区 <span class="caret">▾</span></button><div class="sub"><a href="brands.html">相机品牌边框</a><a href="formats.html">图片/视频格式</a></div></div><div class="nav-item" data-menu><button type="button" aria-haspopup="true">更多 <span class="caret">▾</span></button><div class="sub"><a href="about.html">关于本工具</a><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub 仓库</a></div></div></nav><div class="nav-right"><a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></div></div></div>
+<main><style>
+.me-wrap{max-width:560px;margin:0 auto;padding:6px 12px 90px}
+.me-banner{background:linear-gradient(135deg,#2c3138 0%,#1b1f24 100%);border-radius:14px;color:#fff;padding:30px 18px 22px;margin:8px 0 12px;position:relative;overflow:hidden}
+.me-banner::after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;border:1px solid rgba(255,255,255,.12)}
+.me-banner h2{margin:0 0 4px;font-size:20px;font-weight:700}
+.me-banner p{margin:0;font-size:12.5px;color:rgba(255,255,255,.65)}
+.me-banner a{color:#9cc6ff;text-decoration:none;font-size:12.5px}
+.me-quick{display:flex;justify-content:space-around;background:#fff;border-radius:14px;padding:16px 6px;margin-bottom:12px;box-shadow:0 2px 10px rgba(15,23,42,.05)}
+.me-quick a{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:#1f2937;font-size:13px}
+.me-quick .ic{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff}
+.me-list{background:#fff;border-radius:14px;margin-bottom:12px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.05)}
+.me-row{display:flex;align-items:center;gap:10px;padding:14px 14px;border-bottom:1px solid #eef1f6;text-decoration:none;color:#1f2937;font-size:14.5px;width:100%;background:none;border-left:0;border-right:0;border-top:0;cursor:pointer;font-family:inherit}
+.me-row:last-child{border-bottom:0}
+.me-row .ic{width:22px;text-align:center;font-size:16px;color:#4b5563}
+.me-row .r{margin-left:auto;color:#8a94a6;font-size:13px}
+.me-row .arrow{margin-left:6px;color:#c3cad6;font-size:13px}
+.me-tip{color:#8a94a6;font-size:12px;text-align:center;padding:8px 0}
+</style>
+<div class="me-wrap">
+  <div class="me-banner" id="banner">
+    <h2 id="bannerName">未登录</h2>
+    <p id="bannerSub"><a href="library.html">点击去图片库登录 / 注册手机号</a></p>
+  </div>
+
+  <div class="me-quick">
+    <a href="library.html"><span class="ic" style="background:#34c759">🖼️</span>我的图库</a>
+    <a href="forum.html"><span class="ic" style="background:#4f7cff">🔥</span>发布作品</a>
+    <a href="guide.html"><span class="ic" style="background:#3b82f6">📖</span>使用指南</a>
+  </div>
+
+  <div class="me-list">
+    <a class="me-row" href="about.html"><span class="ic">ⓥ</span>关于 Echo回响<span class="r"></span><span class="arrow">›</span></a>
+    <a class="me-row" href="library.html"><span class="ic">👤</span>我的账户<span class="r" id="acctPhone"></span><span class="arrow">›</span></a>
+    <a class="me-row" href="library.html"><span class="ic">☰</span>我的图片库<span class="r" id="libCount"></span><span class="arrow">›</span></a>
+  </div>
+
+  <div class="me-list">
+    <a class="me-row" href="guide.html"><span class="ic">❓</span>常见问题<span class="r"></span><span class="arrow">›</span></a>
+    <a class="me-row" href="forum.html"><span class="ic">🎧</span>摄影交流 | 反馈<span class="r"></span><span class="arrow">›</span></a>
+  </div>
+
+  <div class="me-list">
+    <button class="me-row" type="button" data-toast="当前为浅色主题（跟随系统）"><span class="ic">◐</span>主题模式<span class="r">跟随系统</span><span class="arrow">›</span></button>
+    <button class="me-row" type="button" data-toast="当前仅支持简体中文"><span class="ic">🌐</span>语言切换<span class="r">简体中文</span><span class="arrow">›</span></button>
+    <a class="me-row" href="changelog.html"><span class="ic">ⓘ</span>历史更新<span class="r">V1.9</span><span class="arrow">›</span></a>
+    <a class="me-row" href="about.html"><span class="ic">📄</span>用户协议<span class="r"></span><span class="arrow">›</span></a>
+    <a class="me-row" href="about.html"><span class="ic">🛡️</span>隐私政策<span class="r"></span><span class="arrow">›</span></a>
+    <button class="me-row" type="button" id="btnLogout"><span class="ic">⇥</span>重新登录<span class="r"></span><span class="arrow">›</span></button>
+  </div>
+
+  <div class="me-tip">Echo回响 · 图片转换 · 图片库 · 论坛</div>
+</div>
+</main>
+<nav class="mt-nav"><a href="index.html"><span class="ico">🏠</span>首页</a><a href="library.html"><span class="ico">🖼️</span>图库</a><a href="forum.html"><span class="ico">🔥</span>论坛</a><a href="guide.html"><span class="ico">📖</span>指南</a><a href="me.html" class="on"><span class="ico">👤</span>我的</a></nav>
+<footer>Echo回响 · 全部本地处理 · <a href="library.html">图片库</a> · <a href="forum.html">论坛</a> · <a href="guide.html">使用指南</a> · <a href="about.html">关于</a> · <a href="https://github.com/goddard32/media-converter" target="_blank" rel="noopener">GitHub</a></footer>
+<script>
+/* 顶部导航下拉菜单（点击展开/收起，点击外围关闭） */
+(function(){
+  var items = document.querySelectorAll('.topbar .nav-item');
+  items.forEach(function(it){
+    var btn = it.querySelector(':scope > button');
+    if (!btn) return;
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = it.classList.contains('open');
+      items.forEach(function(o){ o.classList.remove('open'); });
+      if (!open) it.classList.add('open');
+    });
+  });
+  document.addEventListener('click', function(){
+    items.forEach(function(o){ o.classList.remove('open'); });
+  });
+})();
+</script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var API_BASE = 'https://1590169698-epcbwcsq5a.ap-chengdu.tencentscf.com';
+  function api(path){
+    return fetch(API_BASE + path).then(function(r){
+      return r.text().then(function(t){
+        var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) { if (j && j.error) throw new Error(j.error); throw new Error('HTTP ' + r.status); }
+        return j;
+      });
+    });
+  }
+  function setLoggedOut(){
+    $('bannerName').textContent = '未登录';
+    $('bannerSub').innerHTML = '<a href="library.html">点击去图片库登录 / 注册手机号</a>';
+    $('acctPhone').textContent = '';
+    $('libCount').textContent = '';
+  }
+  function loadAccount(){
+    var t = null;
+    try { t = localStorage.getItem('mc_acc_token'); } catch (e) {}
+    if (!t) { setLoggedOut(); return; }
+    api('/api/account/me?token=' + encodeURIComponent(t)).then(function(j){
+      $('bannerName').textContent = j.phone || '我的账号';
+      $('bannerSub').textContent = '已登录 · 手机号账号';
+      $('acctPhone').textContent = j.phone || '';
+      var libs = j.libraries || [];
+      $('libCount').textContent = libs.length + ' 个图库';
+    }).catch(function(){
+      setLoggedOut();
+    });
+  }
+  $('btnLogout').addEventListener('click', function(){
+    try { localStorage.removeItem('mc_acc_token'); } catch (e) {}
+    setLoggedOut();
+    alert('已退出登录');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-toast]'), function(b){
+    b.addEventListener('click', function(){ alert(b.getAttribute('data-toast')); });
+  });
+  loadAccount();
+})();
+</script>
+
+</body>
+</html>
